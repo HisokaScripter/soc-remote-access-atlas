@@ -180,14 +180,69 @@ for(const s of scenarios.filter(s=>s.kind==='vpn')){
 const gp=scenarios.find(s=>s.id==='vpn-globalprotect');
 check(gp&&gp.remote.operator.some(n=>n.exe==='PanGPS.exe')&&gp.remote.operator.some(n=>n.exe==='PanGPA.exe')&&gp.remote.traffic.some(t=>t.tuple.endsWith(':4501')),'Missing GlobalProtect client evidence');
 const attrs = (html, key) => Array.from(html.matchAll(new RegExp('\\s' + key + '="([^"]+)"', 'gi')), m => m[1]);
+// Check both directions of the user-activity guide, including the exported index.
+const activity=read('assets/activity.js');
+new Script(activity,{filename:'assets/activity.js'});
+const actions=loadFile('assets/activity-data.js','ATLAS_ACTIONS');
+const directory=loadFile('assets/service-data.js','ATLAS_SERVICES');
+const serviceByName=new Map(directory.map(s=>[s.name.toLowerCase(),s]));
+const actionIDs=new Set(actions.map(a=>a.id)),images=new Set();
+const guideLinks=new Set();
+let steps=0;
+check(actionIDs.size===actions.length,'Duplicate user action');
+check(serviceByName.size===directory.length,'Duplicate service');
+unique(actions.map(a=>a.title.toLowerCase()),'Action titles');
+for(const entry of actions.concat(directory)){
+  const name=entry.id||entry.name;
+  const links=list(entry.refs,name+' sources').map(pair=>{
+    check(Array.isArray(pair)&&pair.length===2&&string(pair[0]),'Invalid source for '+name);
+    publicLink(pair[1],name);guideLinks.add(pair[1]);return pair[1];
+  });
+  unique(links,name+' sources');
+}
+for(const s of directory){
+  fields(s,'name display image role group kind origin',s.name);
+  check(['system','user','application','server','linux','mac'].includes(s.kind),'Unrecognized service family '+s.name);
+  images.add(s.image.toLowerCase());
+}
+const exportRows=read('evidence/user-actions.tsv').trimEnd().split(/\r?\n/).slice(1);
+check(exportRows.length===actions.length,'User action index length');
+for(const [i,a] of actions.entries()){
+  fields(a,'id group platform title summary network evidence caution',a.id);
+  check(/^[a-z0-9-]+$/.test(a.id),'Unsafe action route '+a.id);
+  if(a.profile)check(byName.has(a.profile),'Missing source profile for '+a.id);
+  check(list(a.steps,a.id+' steps').length>=2,a.id+' missing activity steps');
+  for(const st of a.steps){
+    check(Array.isArray(st)&&[6,7].includes(st.length)&&st.every(v=>typeof v==='string')&&string(st[0])&&string(st[5]),a.id+' invalid process data');
+    check(['resident','optional','reuse','start'].includes(st[2]),a.id+' invalid state');
+    if(st[1])check(serviceByName.get(st[1].toLowerCase())?.image.toLowerCase()===st[0].toLowerCase(),a.id+' service mismatch '+st[1]);
+    if(st.length===7)check(string(st[6]),a.id+' empty host label');
+    check(!/\{(client|relay|target)\}/.test(st[4]),a.id+' unresolved placeholder');
+    images.add(st[0].toLowerCase());steps++;
+  }
+  const roles=[...new Set(a.steps.map(st=>st[0]+(st[1]?' ['+st[1]+']':'')))].join(', ');
+  assert.deepEqual(exportRows[i].split('\t'),[a.id,a.platform,a.group,a.title,roles,'https://hisokascripter.github.io/soc-remote-access-atlas/#action='+a.id],a.id+' stale evidence export');
+}
+const workday=JSON.parse(activity.match(/const workday=(\[[\s\S]*?\n  \]);/)[1]);
+unique(workday.map(d=>d[0]),'Workday opportunities');
+for(const [id,question,answer] of workday)check(actionIDs.has(id)&&string(question)&&string(answer),'Broken walkthrough step '+id);
+for(const id of ['win-domain-sign-in','connect-globalprotect','outlook-open-word','insert-usb-storage','linux-ssh-login','mac-console-login'])check(actionIDs.has(id),'Missing core case '+id);
+const activitySummary=actions.length+' user actions in '+new Set(actions.map(a=>a.group)).size+' categories, '+images.size+' process names and '+directory.length+' service or background process entries';
+check(coverage.includes(activitySummary)&&read('README.md').includes(activitySummary),'Update activity totals in coverage and README');
+check(coverage.includes(guideLinks.size.toLocaleString('en-US')+' distinct reference URLs'),'Update activity source count');
+const linkedProfiles=new Set(actions.map(a=>a.profile).filter(Boolean));
+for(const p of remote)check(linkedProfiles.has(p.name),'No linked activity for '+p.name);
+for(const s of scenarios.filter(s=>s.kind==='vpn'))check(s.profiles.some(n=>linkedProfiles.has(n)),'No linked tunnel example for '+s.id);
+for(const family of ['system','user','server','application','linux','mac'])check(directory.some(s=>s.kind===family),'Missing service group '+family);
+console.log('OK · '+actions.length+' actions, '+steps+' steps, '+images.size+' images, '+directory.length+' services and background processes, '+workday.length+' walkthrough steps and '+guideLinks.size+' reference URLs.');
 const allIDs = new Set(ids.concat(Object.keys(aliases))), tabs = attrs(index, 'data-tab'), hooks = attrs(index, 'data-id');
 unique(tabs, 'Navigation tabs'); unique(hooks, 'HTML data-id attributes'); unique(attrs(index, 'id'), 'HTML id attributes');
-for (const tab of ['atlas', 'practice', 'guide']) check(tabs.includes(tab) && hooks.includes(tab + '-view'), 'Missing tab or panel: ' + tab);
+for (const tab of ['atlas','activity','practice','guide']) check(tabs.includes(tab) && hooks.includes(tab + '-view'), 'Missing tab or panel: ' + tab);
 for (const [id, name] of Object.entries(aliases)) check(app.includes(JSON.stringify(id) + ':' + JSON.stringify(name)), 'Missing canonical route #' + id);
 for (const [, key] of (app+view).matchAll(/\bby\("([\w-]+)"\)/g)) check(hooks.includes(key), 'Missing HTML component: ' + key);
 for (const [, key] of app.matchAll(/getElementById\("([\w-]+)"\)/g)) check(attrs(index, 'id').includes(key), 'Missing HTML id: ' + key);
 const scripts = [...index.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m => m[1].replace(/^\.\//, ''));
-const scriptOrder = ['assets/profiles.js', 'assets/management.js','assets/scenarios.js','assets/review.js','assets/comparison-view.js','assets/app.js'].map(n => scripts.indexOf(n));
+const scriptOrder = ['assets/profiles.js','assets/management.js','assets/scenarios.js','assets/review.js','assets/comparison-view.js','assets/activity-data.js','assets/service-data.js','assets/activity.js','assets/app.js'].map(n => scripts.indexOf(n));
 check(scriptOrder.every((x,i)=>x>=0&&(i===0||x>scriptOrder[i-1])), 'Atlas data and comparison view must load before the app');
 for (const [doc, html] of [['index.html', index], ['coverage.html', coverage]]) {
   const htmlIDs = attrs(html, 'id');
@@ -199,7 +254,12 @@ for (const [doc, html] of [['index.html', index], ['coverage.html', coverage]]) 
       continue;
     }
     if (raw.startsWith('#')) {
-      const h = raw.slice(1).replaceAll('&amp;','&'),q=new URLSearchParams(h); check(h.startsWith('profile=') ? allIDs.has(q.get('profile'))&&(!q.has('mode')||['local','remote'].includes(q.get('mode'))) : ['vpn','comparisons'].includes(h)||tabs.includes(h) || htmlIDs.includes(h), doc + ': broken fragment ' + raw);
+      const h = raw.slice(1).replaceAll('&amp;','&'),q=new URLSearchParams(h);
+      const valid=q.has('profile')?allIDs.has(q.get('profile'))&&(!q.has('mode')||['local','remote'].includes(q.get('mode'))):
+        q.has('action')?actionIDs.has(q.get('action')):q.has('process')?images.has(q.get('process').toLowerCase()):
+        q.has('service')?serviceByName.has(q.get('service').toLowerCase()):
+        ['vpn','comparisons','services','processes'].includes(h)||tabs.includes(h)||htmlIDs.includes(h);
+      check(valid, doc + ': broken fragment ' + raw);
       continue;
     }
     check(!/^[/\\]|^[\w+.-]+:/.test(raw), doc + ': expected a project-relative link: ' + raw);

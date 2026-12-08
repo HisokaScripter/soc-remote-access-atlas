@@ -28,6 +28,7 @@
   const canonicalKeys=new Map(Object.entries(canonical).map(([k,v])=>[v,k]));
   const pairedOnly=by("paired-only");
   const cmpView=createComparisonView({by,el,deviceIcon,treeBranch,inspect,processButton});
+  const activity=createActivityGuide({el,announce,normalize,showTip,hideTip,deviceIcon,data,slugs,paired});
   let modeOwner=-1, explicitMode=null;
   function modeFor(p){return modeOwner===current&&explicitMode?explicitMode:p.mgmt&&paired.get(p.name)?.kind!=="vpn"?"local":"remote"}
   function resetMode(){modeOwner=-1;explicitMode=null}
@@ -69,6 +70,7 @@
   }
   function filter(speak=true) {
     const terms=normalize(search.value.trim()).split(/\s+/).filter(Boolean);
+    activity.suggest(search.value);
     const vpnFilter=terms.length===1&&terms[0]==="vpn"&&pairedOnly.checked;
     const matches=data.map((p,i)=>i).filter(i=>(!pairedOnly.checked||paired.has(data[i].name))&&(!vpnFilter||paired.get(data[i].name)?.kind==="vpn")&&(!collection.value||data[i].section===collection.value)&&terms.every(t=>index[i].includes(t)));
     if(terms.length){const needle=terms.join(" ");const priority=i=>{const p=data[i];if(i===gpIndex&&/^(vpn|global ?protect|pangps(?:\.exe|\/gpa|\/pangpa)?|pangpa(?:\.exe)?)$/.test(needle))return -1;if(Object.values(canonical).includes(p.name)&&p.mgmt.exe.toLowerCase()===needle)return 0;if(p.mgmt&&(p.mgmt.exe.toLowerCase()===needle||(p.aliases||[]).some(a=>normalize(a)===needle)))return 1;if(normalize(p.name).includes(needle))return 2;return 3};matches.sort((a,b)=>priority(a)-priority(b));}
@@ -85,7 +87,7 @@
     if(matches.length>limit){const b=el("button","entry library-more","Show next "+Math.min(100,matches.length-limit)+" profiles");b.type="button";b.addEventListener("click",()=>{const t=library.scrollTop;limit+=100;filter(false);library.scrollTop=t});library.append(b)}
     selector.disabled=!matches.length;record.hidden=!matches.length;by("empty").hidden=!!matches.length;
     by("total").textContent=matches.length+" / "+data.length;
-    if(!matches.length){if(speak)announce("No matching profile.");return}
+    if(!matches.length){activity.alternatives(search.value);if(speak)announce(by("empty").querySelector("h2").textContent);return}
     if(!matches.includes(current))current=matches[0];
     selector.value=current; render();
     if(speak)announce(matches.length+" matching profiles. Showing "+data[current].name);
@@ -196,6 +198,7 @@
     for(const b of library.querySelectorAll("[data-profile]")){if(b.dataset.profile===slugs[current])b.setAttribute("aria-current","true");else b.removeAttribute("aria-current")}
     by("name").textContent=p.name;by("availability").textContent=p.platform+"  ·  "+p.availability;
     const scenario=paired.get(p.name);
+    activity.fromProfile(p,scenario);
     by("why-single").hidden=!!scenario||!reasons.has(p.name);by("why-single").open=false;
     by("single-reason").textContent=reasons.get(p.name)||"";
     by("comparison").hidden=!scenario;
@@ -231,12 +234,15 @@
   function choose(i){if(i<0||i>=data.length)return;if(current!==i)resetMode();current=i;selector.value=String(i);render();urlUpdate();announce(data[i].name)}
   function display(next){
     view=next;
-    for(const key of ["atlas","practice","guide"]){by(key+"-view").hidden=key!==view;const a=root.querySelector('[data-tab="'+key+'"]');if(key===view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")}
+    hideTip();root.querySelector(".page-intro").hidden=view==="activity";
+    for(const key of ["atlas","activity","practice","guide"]){by(key+"-view").hidden=key!==view;const a=root.querySelector('[data-tab="'+key+'"]');if(key===view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")}
+    if(view==="activity"){activity.route(location.hash.slice(1));return}
     const p=data[current],m=paired.has(p.name)?modeFor(p):null;
     document.title=view==="atlas"?p.name+(m?(m==="remote"?" · Remote":" · Local"):"")+" · Management and remote access atlas":(view==="guide"?"Reading guide":"Practice")+" · Management and remote access atlas";
   }
   function route(){
     const h=location.hash.slice(1);
+    if(activity.accepts(h)){display("activity");return}
     if(h==="practice"||h==="guide"){display(h);return}
     if(h==="vpn"){resetMode();search.value="vpn";collection.value="";pairedOnly.checked=true;current=gpIndex;display("atlas");filter(false);announce("Showing VPN clients and tunnels.");return}
     if(h==="comparisons"){resetMode();search.value="";collection.value="";pairedOnly.checked=true;current=data.findIndex(p=>p.name===canonical["mmc-exe"]);display("atlas");filter(false);announce("Showing profiles with local and remote examples.");return}
@@ -257,7 +263,7 @@
   for(const m of ["local","remote"])by("mode-"+m).addEventListener("click",()=>{if(!paired.has(data[current].name)||m===modeFor(data[current]))return;modeOwner=current;explicitMode=m;render();urlUpdate();announce((m==="local"?"Local":"Remote")+" example. Command line, process trees and network observations updated.")});
   selector.addEventListener("change",()=>choose(Number(selector.value)));
   by("reset").addEventListener("click",()=>{search.value="";collection.value="";pairedOnly.checked=false;filter();urlUpdate(true);search.focus()});
-  document.querySelector(".skip").addEventListener("click",event=>{event.preventDefault();const target=view==="atlas"?(record.hidden?search:by("name")):by(view+"-view").querySelector("h2");if(!target.hasAttribute("tabindex"))target.setAttribute("tabindex","-1");target.focus();target.scrollIntoView({block:"start"})});
+  document.querySelector(".skip").addEventListener("click",event=>{event.preventDefault();const target=view==="activity"?activity.focusTarget():view==="atlas"?(record.hidden?search:by("name")):by(view+"-view").querySelector("h2");if(!target.hasAttribute("tabindex"))target.setAttribute("tabindex","-1");target.focus();target.scrollIntoView({block:"start"})});
   for(const a of root.querySelectorAll("[data-tab]"))a.addEventListener("click",event=>{
     event.preventDefault();const next=a.dataset.tab;
     const h=next==="atlas"?(record.hidden?"#atlas":asHash()):"#"+next;
@@ -270,7 +276,14 @@
   });
   window.addEventListener("hashchange",route);
   root.addEventListener("click",e=>{
-    const link=e.target.closest(".quick-picks a, .related-profiles a, .case-card a, .study-links a");
+    const link=e.target.closest('a[href^="#"]');
+    if(link&&activity.accepts(link.hash.slice(1))&&!link.dataset.tab&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+      e.preventDefault();if(location.hash!==link.hash)history.pushState(null,"",link.hash);route();
+      if(link.closest("#act-modes")||link.hash==="#activity")window.scrollTo({top:0});
+      else if(link.closest("#act-list")){if(document.getElementById("act-detail").getBoundingClientRect().top<0)document.getElementById("act-detail").scrollIntoView({block:"start"})}
+      else{const h=activity.focusTarget();h.focus({preventScroll:true});h.scrollIntoView({block:"start"})}
+      return;
+    }
     if(link&&["#comparisons","#vpn"].includes(link.hash)&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();if(location.hash!==link.hash)history.pushState(null,"",link.hash);route();pairedOnly.focus({preventScroll:true});pairedOnly.scrollIntoView({block:"nearest"});return}
     if(!link||!link.hash.startsWith("#profile=")||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
     e.preventDefault();if(location.hash!==link.hash)history.pushState(null,"",link.hash);route();

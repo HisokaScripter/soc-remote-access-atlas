@@ -12,11 +12,15 @@
   <link rel="stylesheet" href="./assets/style.css">
   <link rel="stylesheet" href="./assets/comparison.css">
   <link rel="stylesheet" href="./assets/theme.css">
+  <link rel="stylesheet" href="./assets/activity.css">
   <script defer src="./assets/profiles.js"></script>
   <script defer src="./assets/management.js"></script>
   <script defer src="./assets/scenarios.js"></script>
   <script defer src="./assets/review.js"></script>
   <script defer src="./assets/comparison-view.js"></script>
+  <script defer src="./assets/activity-data.js"></script>
+  <script defer src="./assets/service-data.js"></script>
+  <script defer src="./assets/activity.js"></script>
   <script defer src="./assets/app.js"></script>
 </head>
 <body>
@@ -24,14 +28,14 @@
 <div id="soc-remote-atlas">
   <header class="mast"><div class="mast-in">
     <a class="brand" href="./"><img src="./assets/mark.svg" alt="" width="32" height="32"><strong>SOC <span>fieldguide</span></strong></a>
-    <nav aria-label="Main"><a data-tab="atlas" aria-current="page" href="#atlas">Atlas</a><a data-tab="practice" href="#practice">Practice</a><a data-tab="guide" href="#guide">Reading guide</a></nav>
+    <nav aria-label="Main"><a data-tab="atlas" aria-current="page" href="#atlas">Atlas</a><a data-tab="activity" href="#activity">User actions</a><a data-tab="practice" href="#practice">Practice</a><a data-tab="guide" href="#guide">Reading guide</a></nav>
     <button type="button" class="theme-switch" role="switch" aria-label="Dark mode" aria-checked="false" data-theme-toggle><span class="theme-switch-track" aria-hidden="true"></span><span>Dark mode</span></button>
   </div></header>
   <noscript><p class="notice">Enable JavaScript to explore the profile catalog and diagrams.</p></noscript>
   <main>
     <div class="page-intro"><div><div class="eyebrow"><span class="pip"></span> ANALYST REFERENCE SERIES <span class="intro-divider">/</span> FIELD GUIDE 01</div>
     <h1>Systems management &amp; remote access atlas<span>.</span></h1>
-    <p>Identify an administrative tool, inspect its process tree and see when network evidence belongs in the picture.</p>
+    <p>Inspect a tool’s process tree or <a href="#activity">start with a user action</a> to see which processes and services are involved.</p>
     <p class="quick-picks"><a href="#comparisons">Local / remote comparisons</a> · <a href="#vpn">VPN clients and tunnels</a> · <a href="#profile=globalprotect-pangps-and-pangpa">GlobalProtect</a> · <a href="#profile=mmc-exe">mmc.exe</a> · <a href="#profile=reg-exe">reg.exe</a> · <a href="#profile=psexec-psexesvc">PsExec</a></p></div>
     <div class="cover-meta"><div><strong data-id="profile-count">…</strong><span>Profiles</span></div><div><strong data-id="collection-count">…</strong><span>Collections</span></div></div></div>
     <div class="shell" data-id="atlas-view">
@@ -43,11 +47,12 @@
           <div class="mobile-select"><label for="mobile-profile">Matching profiles</label><select data-id="list" id="mobile-profile"></select></div>
           <label class="compare-filter" for="paired-only"><input type="checkbox" id="paired-only" data-id="paired-only"> With local and remote examples</label>
         </div>
+        <div id="act-hit" hidden></div>
         <div class="library-count"><span>Matching profiles</span><span data-id="total"></span></div>
         <nav class="profile-list" aria-label="Select a profile" data-id="library"></nav>
       </aside>
       <div class="workspace">
-      <div data-id="empty" class="empty" hidden><div class="eyebrow">PROFILE LIBRARY</div><h2>No matching profiles</h2><p>Try an executable without its path, a service name, or a port number.</p><button data-id="reset" class="link-btn">Clear filters</button></div>
+      <div data-id="empty" class="empty" hidden><div class="eyebrow">PROFILE LIBRARY</div><h2>No matching profiles</h2><p>Try an executable without its path, a service name, or a port number.</p><div id="act-suggestions" hidden></div><button data-id="reset" class="link-btn">Clear filters</button></div>
       <article data-id="record">
         <div class="profile-top"><div class="profile-text"><div class="eyebrow" data-id="section"></div><h2 id="profile-heading" tabindex="-1" data-id="name"></h2><p class="sub" data-id="availability"></p></div><button class="share" type="button" data-id="share"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 14 4-4m-6 6-1 1a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m2 0 1-1a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0" transform="translate(1 0)"></path></svg>Copy link</button></div>
         <div data-id="copy-fallback" class="fallback" hidden><label for="share-url">Profile link</label><input id="share-url" readonly></div>
@@ -69,6 +74,7 @@
         <section class="panel" aria-labelledby="net-title"><div class="panel-header"><div><div class="eyebrow">FIG. 03 &nbsp;/&nbsp; TRAFFIC</div><h3 id="net-title">Network observations</h3></div><span class="small-badge" data-id="net-badge">Synthetic events</span></div><div data-id="flows" class="ra-flows"></div></section>
         <div class="ra-notes"><section><div class="eyebrow">INTERPRETATION</div><h3>What it tells you</h3><p data-id="note"></p></section><section><div class="eyebrow">INVESTIGATION</div><h3>What to check next</h3><p data-id="pivot"></p></section></div>
         <nav class="related-profiles" data-id="related" aria-label="Compare related profiles" hidden></nav>
+        <nav id="act-inspect" class="related-profiles" aria-label="Related user actions" hidden></nav>
         <details class="reference" data-id="why-single" hidden><summary>Why is there no toggle?</summary><p data-id="single-reason"></p></details>
         <details class="reference" data-id="more"><summary>Client commands, service names and sources</summary><div data-id="sources"></div></details>
       </article></div>
@@ -80,7 +86,46 @@
 <details><summary>A Windows workstation sends an ICMP echo request to another host. What does that tell you about remote access?</summary><p>The packet shows a reachability test. Check for an echo reply to establish that the peer answered. To attribute a remote shell or desktop, look separately for the session protocol and matching host evidence.</p></details>
 <details><summary>PanGPA.exe connects to 127.0.0.1 on TCP 4767. Is someone connected through the VPN?</summary><p>This is communication between the GlobalProtect user agent and its local service, PanGPS.exe. A subsequent HTTPS portal check can also happen before a tunnel opens. Match the gateway’s tunnel-up record with the user, assigned VPN address, transport and session interval.</p><a href="#profile=globalprotect-pangps-and-pangpa&amp;mode=local">Inspect the local client</a> · <a href="#profile=globalprotect-pangps-and-pangpa&amp;mode=remote">Inspect the connected example</a></details>
 <details><summary>The same Linux machine runs <code>globalprotect show --status</code> twice. Why does only one observation coincide with a VPN session?</summary><p>The command asks the local service for its current state. The service can maintain a tunnel long after the CLI exits. Check the reported gateway, negotiated transport, tunnel address and session times. An SSL tunnel can use TCP 443 without any UDP 4501 traffic.</p><a href="#profile=globalprotect-for-linux">Review the Linux process tree</a></details></div></section>
+    <section id="activity-panel" data-id="activity-view" hidden aria-label="User actions and components">
+      <div class="act-intro">
+        <div><div class="eyebrow"><span class="pip"></span> SOC fieldguide &nbsp;/&nbsp; Endpoint activity</div>
+          <h1>What did the user do<span>?</span></h1>
+          <p>Follow an action from start to finish, or look up a process or service from an alert.</p>
+        </div>
+        <nav id="act-modes" aria-label="Browse by">
+          <a href="#activity"><strong></strong>Actions</a><a href="#processes"><strong></strong>Processes</a><a href="#services"><strong></strong>Services</a>
+        </nav>
+      </div>
+      <nav id="act-shortcuts" aria-label="Examples"><a id="act-tour" href="#action=win-startup&amp;study=workday">Follow a workday →</a>
+        <a href="#action=win-domain-sign-in">Domain sign-in</a><a href="#action=outlook-open-word">Email attachment</a><a href="#action=insert-usb-storage">USB drive</a><a href="#action=connect-globalprotect">GlobalProtect</a><a href="#process=svchost.exe">svchost.exe</a><a href="#service=Spooler">Spooler</a>
+      </nav>
+      <div class="act-layout">
+        <aside id="act-library" class="library" aria-label="Activity library">
+          <div class="library-controls">
+            <label for="act-search" id="act-search-label">Find an action</label><input type="search" id="act-search" autocomplete="off" spellcheck="false" placeholder="Action, image, event ID…">
+            <label for="act-group">Category</label><select id="act-group"></select>
+            <div class="mobile-select"><label for="act-select">Results</label><select id="act-select"></select></div>
+          </div>
+          <div class="library-count"><span id="act-count" aria-live="polite"></span><button type="button" id="act-reset">Reset</button></div>
+          <nav id="act-list" class="profile-list" aria-label="Matching entries"></nav>
+        </aside>
+        <div id="act-empty" class="empty" hidden><h2>No matches</h2><p>Try a shorter name, remove a filter or switch directories above.</p><div></div></div>
+        <article id="act-detail">
+          <section id="act-lesson" class="act-box" hidden tabindex="-1" aria-label="Workday walkthrough"></section>
+          <div class="profile-top"><div class="profile-text"><div id="act-category" class="eyebrow"></div><h2 id="act-title" tabindex="-1"></h2></div><button id="act-copy" class="share" type="button">Copy link</button></div>
+          <input id="act-fallback" readonly aria-label="Link to this example" hidden>
+          <p id="act-summary"></p>
+          <div id="act-body"></div>
+          <section id="act-related" class="act-box" hidden></section>
+          <details id="act-sources" class="reference"><summary>Sources and scope</summary><div id="act-links"></div></details>
+        </article>
+      </div>
+    </section>
     <section class="extra-view" data-id="guide-view" hidden><div class="eyebrow">REFERENCE &nbsp;/&nbsp; READING GUIDE</div><h2>Reading the evidence</h2><div class="guide-body">
+    <h3>Start with a user action</h3>
+    <p><a href="#action=win-startup&amp;study=workday">Follow a workday</a> from boot through sign-out. At each stop, predict which component will handle the request and what would confirm the result. Use the answer to check your reasoning.</p>
+    <p>In <a href="#activity">User actions</a>, <b>Sequence</b> describes the work involved. <b>Parent tree</b> groups illustrated launch relationships by device. A service can receive a request through IPC or the network and have no parent relationship to the client. Steps marked “Starts or reuses” can run inside an existing instance. “Conditional” marks a feature, policy, version or alternative path that may be absent.</p>
+    <p>For an alert, search <a href="#processes">Processes</a> by image or <a href="#services">Services</a> by short name. Compare the host, account, session ID, process start time and process GUID where available. File paths, publishers, command lines and the actual request help separate different uses of the same image. Match any remote connection with evidence from the receiving device. A missing audit event can reflect logging policy or retention.</p>
     <h3>Five comparisons to learn first</h3><ol class="study-links">
       <li>Open <a href="#profile=reg-exe">a local registry read</a>, then <a href="#profile=remote-registry">Remote Registry</a>. Find the first piece of evidence that identifies a second device.</li>
       <li>Compare <a href="#profile=winrm-command-line-client">WinRM identification</a> with <a href="#profile=powershell-remoting-over-winrm">PowerShell remoting</a>. Look for the extra server-side process associated with a PowerShell session.</li>
