@@ -138,16 +138,37 @@ for (const p of management) {
 
 const index = read('index.html'), coverage = read('coverage.html'), app = read('assets/app.js');
 new Script(app, { filename: 'assets/app.js' }); // Parse only.
+const view = read('assets/comparison-view.js');
+for(const [file,code] of [['assets/comparison-view.js',view],['assets/theme.js',read('assets/theme.js')]])new Script(code,{filename:file});
+const scenarios=loadFile('assets/scenarios.js','ATLAS_SCENARIOS'), mapped=new Set(), scenarioIDs=new Set();
+for(const s of scenarios){
+  fields(s,'id title wireLabel',s.id);check(!scenarioIDs.has(s.id),'Duplicate comparison: '+s.id);scenarioIDs.add(s.id);
+  list(s.profiles,s.id+' profiles').forEach(n=>{check(byName.has(n)&&!mapped.has(n),'Unmatched or ambiguous comparison profile '+n);mapped.add(n)});
+  fictionalHost(s.client,s.id+' client');fictionalHost(s.target,s.id+' target');
+  check(s.client.name!==s.target.name&&s.client.ip!==s.target.ip,s.id+' must have distinct hosts');
+  list(s.sources,s.id+' sources').forEach(r=>{fields(r,'url title',s.id+' source');publicLink(r.url,s.id)});
+  for(const mode of ['local','remote']){
+    const m=s[mode];fields(m,'command note pivot',s.id+' '+mode);
+    for(const role of ['operator','endpoint']){
+      check(Array.isArray(m[role])&&(role==='endpoint'&&mode==='local'||m[role].length>0),s.id+' missing '+role);
+      let prev=-1;for(const n of m[role]){fields(n,'exe cmd role',s.id+' node');check(Number.isInteger(n.d)&&n.d>=0&&n.d<=prev+1,s.id+' tree indentation');prev=n.d}
+    }
+    check(m.operator.some(n=>n.cmd===m.command),s.id+' command missing from operator process data');
+    for(const f of list(m.traffic,s.id+' traffic')){
+      fields(f,'label detail',s.id+' traffic');check(typeof f.tuple==='string'&&(mode==='local'?f.tuple==='':f.tuple.includes(s.client.ip)&&f.tuple.includes(s.target.ip)),s.id+' traffic/host mismatch');
+    }
+  }
+}
 const attrs = (html, key) => Array.from(html.matchAll(new RegExp('\\s' + key + '="([^"]+)"', 'gi')), m => m[1]);
 const allIDs = new Set(ids.concat(Object.keys(aliases))), tabs = attrs(index, 'data-tab'), hooks = attrs(index, 'data-id');
 unique(tabs, 'Navigation tabs'); unique(hooks, 'HTML data-id attributes'); unique(attrs(index, 'id'), 'HTML id attributes');
 for (const tab of ['atlas', 'practice', 'guide']) check(tabs.includes(tab) && hooks.includes(tab + '-view'), 'Missing tab or panel: ' + tab);
 for (const [id, name] of Object.entries(aliases)) check(app.includes(JSON.stringify(id) + ':' + JSON.stringify(name)), 'Missing canonical route #' + id);
-for (const [, key] of app.matchAll(/\bby\("([\w-]+)"\)/g)) check(hooks.includes(key), 'assets/app.js refers to a missing HTML component: ' + key);
+for (const [, key] of (app+view).matchAll(/\bby\("([\w-]+)"\)/g)) check(hooks.includes(key), 'Missing HTML component: ' + key);
 for (const [, key] of app.matchAll(/getElementById\("([\w-]+)"\)/g)) check(attrs(index, 'id').includes(key), 'Missing HTML id: ' + key);
 const scripts = [...index.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m => m[1].replace(/^\.\//, ''));
-const scriptOrder = ['assets/profiles.js', 'assets/management.js', 'assets/app.js'].map(n => scripts.indexOf(n));
-check(scriptOrder[0] >= 0 && scriptOrder[0] < scriptOrder[1] && scriptOrder[1] < scriptOrder[2], 'Atlas data scripts must load before the app');
+const scriptOrder = ['assets/profiles.js', 'assets/management.js','assets/scenarios.js','assets/comparison-view.js','assets/app.js'].map(n => scripts.indexOf(n));
+check(scriptOrder.every((x,i)=>x>=0&&(i===0||x>scriptOrder[i-1])), 'Atlas data and comparison view must load before the app');
 for (const [doc, html] of [['index.html', index], ['coverage.html', coverage]]) {
   const htmlIDs = attrs(html, 'id');
   for (const raw of [...attrs(html, 'src'), ...attrs(html, 'href')]) {
@@ -158,7 +179,7 @@ for (const [doc, html] of [['index.html', index], ['coverage.html', coverage]]) 
       continue;
     }
     if (raw.startsWith('#')) {
-      const h = raw.slice(1); check(h.startsWith('profile=') ? allIDs.has(h.slice(8)) : tabs.includes(h) || htmlIDs.includes(h), doc + ': broken fragment ' + raw);
+      const h = raw.slice(1),q=new URLSearchParams(h); check(h.startsWith('profile=') ? allIDs.has(q.get('profile'))&&(!q.has('mode')||['local','remote'].includes(q.get('mode'))) : h==='comparisons'||tabs.includes(h) || htmlIDs.includes(h), doc + ': broken fragment ' + raw);
       continue;
     }
     check(!/^[/\\]|^[\w+.-]+:/.test(raw), doc + ': expected a project-relative link: ' + raw);
@@ -204,6 +225,7 @@ unique(sectionRows.map(m => decode(m[1])), 'Coverage table sections');
 for (const [, title, n] of sectionRows) check(counts.get(decode(title)) === Number(n.replaceAll(',', '')), 'Stale collection total for ' + title);
 console.log(`OK · ${all.length} profiles (${remote.length} remote, ${management.length} management), ${counts.size} collections, ${summary.nodes} process nodes, ${summary.scriptImages} explicit script interpreters, ${summary.flows} network events, ${summary.probes} diagnostic probes.`);
 console.log(`OK · ${releaseIDs.length} original permalinks, ${sourceUrls.size} distinct profile source URLs, page navigation and coverage totals, ${topics.size} pinned Windows topics.`);
+console.log(`OK · ${scenarios.length} paired local/remote operations mapped to ${mapped.size} profiles, including commands, device-specific process trees, traffic and references.`);
 
 if (flags.includes('--check-urls')) {
   const urls = [...new Set([...allLinks].map(raw => { const u = new URL(raw); u.hash = ''; return u.href; }))];

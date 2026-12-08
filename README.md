@@ -8,6 +8,12 @@ Start with [Microsoft Management Console](https://hisokascripter.github.io/soc-r
 
 Each illustrated network path uses documentation-range addresses. A single-machine management example has no invented remote peer. Missing parentage and deployment-dependent networking are explicitly identified. Individual entries link to their sources. The [coverage page](https://hisokascripter.github.io/soc-remote-access-atlas/coverage.html) explains the reference sweeps, grouping policy and limits.
 
+## Compare local and remote activity
+
+[Browse all comparisons](https://hisokascripter.github.io/soc-remote-access-atlas/#comparisons). Eight read-only Windows operations appear on 13 catalog entries. Choose **Local** or **Remote** to follow the command line, operator and destination processes, and network observations together. **Compare both command lines** displays both examples and any target selection made in the application. For example, [remote Registry](https://hisokascripter.github.io/soc-remote-access-atlas/#profile=reg-exe&mode=remote) names the target in the command line, while [Computer Management](https://hisokascripter.github.io/soc-remote-access-atlas/#profile=mmc-exe&mode=remote) selects the target in the console. **Copy link** preserves the selected mode.
+
+The **Dark mode** switch is in the header on both the atlas and coverage page. The initial theme follows the operating system. An explicit choice is stored in the current browser when storage is available.
+
 ## Run and publish
 
 Open `index.html` with its `assets/` directory alongside it or serve the repository with any static web server. No build, package installation, accounts or application telemetry are required. The live app uses branch publishing from `main` at the repository root.
@@ -18,5 +24,6 @@ For an offline data and navigation check, run `node scripts/validate.mjs` with N
 
 - `assets/profiles.js` contains the original remote-access scenarios.
 - `assets/management.js` contains the additional administration profiles.
+- `assets/scenarios.js` and `assets/comparison-view.js` define and display the paired examples. Theme preferences and colors live in `assets/theme.js` and `assets/theme.css`.
 - `assets/app.js`, `assets/style.css`, and `index.html` implement the shared viewer.
 - `coverage.html` and `evidence/` document the source inventories and reconciliation.

@@ -22,6 +22,13 @@
   const slugs=data.map(p=>slug(p.name));
   const groups=[...new Set(data.map(p=>p.section))];
   const canonical={"mmc-exe":"Microsoft Management Console (mmc.exe)","reg-exe":"Registry CLI (reg.exe)"};
+  const paired=new Map(ATLAS_SCENARIOS.flatMap(s=>s.profiles.map(name=>[name,s])));
+  const canonicalKeys=new Map(Object.entries(canonical).map(([k,v])=>[v,k]));
+  const pairedOnly=by("paired-only");
+  const cmpView=createComparisonView({by,el,deviceIcon,treeBranch,inspect,processButton});
+  let modeOwner=-1, explicitMode=null;
+  function modeFor(p){return modeOwner===current&&explicitMode?explicitMode:p.mgmt?"local":"remote"}
+  function resetMode(){modeOwner=-1;explicitMode=null}
   const comparisons=[
     ["Microsoft Management Console (mmc.exe)","Services console (services.msc)","Computer Management (compmgmt.msc)","Device Manager (devmgmt.msc)"],
     ["Registry CLI (reg.exe)","Remote Registry"],
@@ -50,9 +57,9 @@
   let limit=100;
   function filter(speak=true) {
     const terms=normalize(search.value.trim()).split(/\s+/).filter(Boolean);
-    const matches=data.map((p,i)=>i).filter(i=>(!collection.value||data[i].section===collection.value)&&terms.every(t=>index[i].includes(t)));
+    const matches=data.map((p,i)=>i).filter(i=>(!pairedOnly.checked||paired.has(data[i].name))&&(!collection.value||data[i].section===collection.value)&&terms.every(t=>index[i].includes(t)));
     if(terms.length){const needle=terms.join(" ");const priority=i=>{const p=data[i];if(Object.values(canonical).includes(p.name)&&p.mgmt.exe.toLowerCase()===needle)return 0;if(p.mgmt&&(p.mgmt.exe.toLowerCase()===needle||(p.aliases||[]).some(a=>normalize(a)===needle)))return 1;if(normalize(p.name).includes(needle))return 2;return 3};matches.sort((a,b)=>priority(a)-priority(b));}
-    if(matches.length&&(!matches.includes(current)||speak&&terms.length))current=matches[0];
+    if(matches.length&&(!matches.includes(current)||speak&&terms.length)){if(current!==matches[0])resetMode();current=matches[0]}
     selector.replaceChildren();
     library.replaceChildren();
     const optgroups=new Map,librarygroups=new Map,opts=document.createDocumentFragment(),lib=document.createDocumentFragment();
@@ -137,14 +144,14 @@
     by("pathcaption").textContent="Arrowheads show connection initiation. Endpoints and IPs are fictional."+(hasrelay&&p.flows.some(f=>f.from==="client"&&f.to==="endpoint"||f.from==="endpoint"&&f.to==="client")?" An additional direct leg is listed below.":"");
 
   }
-  function treeBranch(p,t,wrap,buttons) {
+  function treeBranch(p,t,wrap,buttons,where="Endpoint process",host=p.hosts.endpoint.name) {
     const branch=el("div","ra-branch");branch.append(el("div","ra-branch-label",t.label));
     const top=el("ul","ra-tree"); branch.append(top);
     let prev=[],levels=[top];
     t.nodes.forEach(n=>{
       if(n.d>0&&!levels[n.d]){levels[n.d]=el("ul");prev[n.d-1].append(levels[n.d]);}
-      const li=el("li");const b=processButton(n.exe,n.cmd,n.role,"Endpoint process",p.hosts.endpoint.name);
-      li.append(b);levels[n.d].append(li);prev[n.d]=li;prev.length=n.d+1;levels.length=n.d+1;buttons.push({b,n});
+      const li=el("li");const b=processButton(n.exe,n.cmd,n.role,where,host);
+      li.append(b);if(n.service)li.append(el("span","process-service",n.service));levels[n.d].append(li);prev[n.d]=li;prev.length=n.d+1;levels.length=n.d+1;buttons.push({b,n,where,host});
     });
     wrap.append(branch);
   }
@@ -175,6 +182,14 @@
     by("copy-fallback").hidden=true;by("share").lastChild.textContent="Copy link";
     for(const b of library.querySelectorAll("[data-profile]")){if(b.dataset.profile===slugs[current])b.setAttribute("aria-current","true");else b.removeAttribute("aria-current")}
     by("name").textContent=p.name;by("availability").textContent=p.platform+"  ·  "+p.availability;
+    const scenario=paired.get(p.name);
+    by("comparison").hidden=!scenario;
+    if(scenario){
+      const mode=modeFor(p);cmpView.render(p,scenario,mode);
+      if(view==="atlas")document.title=p.name+" · "+(mode==="local"?"Local":"Remote")+" · Management and remote access atlas";
+      drawRelated(p);return;
+    }
+    by("trees").classList.remove("comparison-trees");
     const hasrelay=p.flows.some(f=>f.from==="relay"||f.to==="relay");
     by("topology").textContent=hasrelay?(p.flows.some(f=>f.to==="endpoint"&&f.from==="relay")?"Gateway to endpoint":"Relayed example"):p.mode==="peer"?"Peer connection":"Direct connection";
     if(p.mgmt)by("topology").textContent=p.mode==="client"?"Configuration dependent":p.probe?"Network diagnostic":p.imageOnly?"Image observed":"Local operation";
@@ -190,34 +205,42 @@
     if(!pref)pref=buttons.find(({n})=>n.d===1)||buttons[0];
     if(pref)inspect(pref.n.exe,pref.n.cmd,pref.n.role,"Endpoint process",p.hosts.endpoint.name,pref.b);
     by("note").textContent=p.note;by("pivot").textContent=p.pivot;drawSources(p);
+    drawRelated(p);
+  }
+  function drawRelated(p){
     const related=by("related"), peers=[...new Set(comparisons.filter(g=>g.includes(p.name)).flat())].filter(n=>n!==p.name);
     related.hidden=!peers.length;related.replaceChildren();if(peers.length){related.append(el("strong",null,"Compare with"));for(const n of peers){const link=el("a",null,n);link.href="#profile="+slug(n);related.append(link)}}
   }
-  function asHash(){return "#profile="+slugs[current]}
+  function asHash(){const p=data[current];return "#profile="+(canonicalKeys.get(p.name)||slugs[current])+(paired.has(p.name)?"&mode="+modeFor(p):"")}
   function urlUpdate(replace=false){if(view==="atlas"&&!record.hidden&&location.hash!==asHash())history[replace?"replaceState":"pushState"](null,"",asHash())}
-  function choose(i){if(i<0||i>=data.length)return;current=i;selector.value=String(i);render();urlUpdate();announce(data[i].name)}
+  function choose(i){if(i<0||i>=data.length)return;if(current!==i)resetMode();current=i;selector.value=String(i);render();urlUpdate();announce(data[i].name)}
   function display(next){
     view=next;
     for(const key of ["atlas","practice","guide"]){by(key+"-view").hidden=key!==view;const a=root.querySelector('[data-tab="'+key+'"]');if(key===view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")}
-    document.title=view==="atlas"?data[current].name+" · Management and remote access atlas":(view==="guide"?"Reading guide":"Practice")+" · Management and remote access atlas";
+    const p=data[current],m=paired.has(p.name)?modeFor(p):null;
+    document.title=view==="atlas"?p.name+(m?(m==="remote"?" · Remote":" · Local"):"")+" · Management and remote access atlas":(view==="guide"?"Reading guide":"Practice")+" · Management and remote access atlas";
   }
   function route(){
     const h=location.hash.slice(1);
     if(h==="practice"||h==="guide"){display(h);return}
+    if(h==="comparisons"){resetMode();search.value="";collection.value="";pairedOnly.checked=true;current=data.findIndex(p=>p.name===canonical["mmc-exe"]);display("atlas");filter(false);announce("Showing profiles with local and remote examples.");return}
+    const params=new URLSearchParams(h),key=params.get("profile");
     if(h.startsWith("profile=")){
-      const key=h.slice(8),i=canonical[key]?data.findIndex(p=>p.name===canonical[key]):slugs.indexOf(key);
-      if(i>=0){current=i;search.value="";collection.value=""}
+      const i=Object.hasOwn(canonical,key)?data.findIndex(p=>p.name===canonical[key]):slugs.indexOf(key);
+      if(i>=0){current=i;search.value="";collection.value="";pairedOnly.checked=false;resetMode();const m=params.get("mode");if(paired.has(data[i].name)&&(m==="local"||m==="remote")){modeOwner=i;explicitMode=m}}
     }
     display("atlas");filter(false);
-    if(h.startsWith("profile=")&&(slugs.includes(h.slice(8))||canonical[h.slice(8)])) requestAnimationFrame(()=>{
+    if(key&&(slugs.includes(key)||Object.hasOwn(canonical,key))) requestAnimationFrame(()=>{
       const chosen=library.querySelector('[aria-current="true"]');
       if(chosen&&library.clientHeight>0){const dy=chosen.getBoundingClientRect().top-library.getBoundingClientRect().top;if(dy<0||dy>library.clientHeight-chosen.offsetHeight)library.scrollTop+=dy-library.clientHeight/3}
     });
   }
   search.addEventListener("input",()=>{limit=100;filter();urlUpdate(true)});
   collection.addEventListener("change",()=>{limit=100;filter();urlUpdate(true)});
+  pairedOnly.addEventListener("change",()=>{limit=100;filter();urlUpdate(true)});
+  for(const m of ["local","remote"])by("mode-"+m).addEventListener("click",()=>{if(!paired.has(data[current].name)||m===modeFor(data[current]))return;modeOwner=current;explicitMode=m;render();urlUpdate();announce((m==="local"?"Local":"Remote")+" example. Command line, process trees and network observations updated.")});
   selector.addEventListener("change",()=>choose(Number(selector.value)));
-  by("reset").addEventListener("click",()=>{search.value="";collection.value="";filter();urlUpdate(true);search.focus()});
+  by("reset").addEventListener("click",()=>{search.value="";collection.value="";pairedOnly.checked=false;filter();urlUpdate(true);search.focus()});
   document.querySelector(".skip").addEventListener("click",event=>{event.preventDefault();const target=view==="atlas"?(record.hidden?search:by("name")):by(view+"-view").querySelector("h2");if(!target.hasAttribute("tabindex"))target.setAttribute("tabindex","-1");target.focus();target.scrollIntoView({block:"start"})});
   for(const a of root.querySelectorAll("[data-tab]"))a.addEventListener("click",event=>{
     event.preventDefault();const next=a.dataset.tab;
@@ -232,6 +255,7 @@
   window.addEventListener("hashchange",route);
   root.addEventListener("click",e=>{
     const link=e.target.closest(".quick-picks a, .related-profiles a, .case-card a, .study-links a");
+    if(link&&link.hash==="#comparisons"&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();if(location.hash!==link.hash)history.pushState(null,"",link.hash);route();pairedOnly.focus({preventScroll:true});pairedOnly.scrollIntoView({block:"nearest"});return}
     if(!link||!link.hash.startsWith("#profile=")||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
     e.preventDefault();if(location.hash!==link.hash)history.pushState(null,"",link.hash);route();
     requestAnimationFrame(()=>{const h=by("name");h.focus({preventScroll:true});h.scrollIntoView({block:"start"})});

@@ -8,9 +8,14 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Systems management and remote access atlas · SOC fieldguide</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <script src="./assets/theme.js"></script>
   <link rel="stylesheet" href="./assets/style.css">
+  <link rel="stylesheet" href="./assets/comparison.css">
+  <link rel="stylesheet" href="./assets/theme.css">
   <script defer src="./assets/profiles.js"></script>
   <script defer src="./assets/management.js"></script>
+  <script defer src="./assets/scenarios.js"></script>
+  <script defer src="./assets/comparison-view.js"></script>
   <script defer src="./assets/app.js"></script>
 </head>
 <body>
@@ -19,13 +24,14 @@
   <header class="mast"><div class="mast-in">
     <a class="brand" href="./"><img src="./assets/mark.svg" alt="" width="32" height="32"><strong>SOC <span>fieldguide</span></strong></a>
     <nav aria-label="Main"><a data-tab="atlas" aria-current="page" href="#atlas">Atlas</a><a data-tab="practice" href="#practice">Practice</a><a data-tab="guide" href="#guide">Reading guide</a></nav>
+    <button type="button" class="theme-switch" role="switch" aria-label="Dark mode" aria-checked="false" data-theme-toggle><span class="theme-switch-track" aria-hidden="true"></span><span>Dark mode</span></button>
   </div></header>
   <noscript><p class="notice">Enable JavaScript to explore the profile catalog and diagrams.</p></noscript>
   <main>
     <div class="page-intro"><div><div class="eyebrow"><span class="pip"></span> ANALYST REFERENCE SERIES <span class="intro-divider">/</span> FIELD GUIDE 01</div>
     <h1>Systems management &amp; remote access atlas<span>.</span></h1>
     <p>Identify an administrative tool, inspect its process tree and see when network evidence belongs in the picture.</p>
-    <p class="quick-picks">Start with <a href="#profile=mmc-exe">mmc.exe</a> · <a href="#profile=reg-exe">reg.exe</a> · <a href="#profile=psexec-psexesvc">PsExec</a></p></div>
+    <p class="quick-picks">Compare <a href="#profile=mmc-exe">mmc.exe</a> or <a href="#profile=reg-exe">reg.exe</a> · <a href="#comparisons">Browse all local/remote comparisons</a> · <a href="#profile=psexec-psexesvc">Explore PsExec</a></p></div>
     <div class="cover-meta"><div><strong data-id="profile-count">…</strong><span>Profiles</span></div><div><strong data-id="collection-count">…</strong><span>Collections</span></div></div></div>
     <div class="shell" data-id="atlas-view">
       <aside class="library" aria-label="Profile library">
@@ -34,6 +40,7 @@
           <label for="atlas-search">Search the atlas</label><div class="search-wrap"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"></circle><path d="m15 15 5 5"></path></svg><input id="atlas-search" type="search" data-id="query" placeholder="Process, tool or port…" autocomplete="off" spellcheck="false"></div>
           <label for="atlas-filter">Collection</label><select id="atlas-filter" data-id="section-filter"><option value="">All collections</option></select>
           <div class="mobile-select"><label for="mobile-profile">Matching profiles</label><select data-id="list" id="mobile-profile"></select></div>
+          <label class="compare-filter" for="paired-only"><input type="checkbox" id="paired-only" data-id="paired-only"> With local and remote examples</label>
         </div>
         <div class="library-count"><span>Matching profiles</span><span data-id="total"></span></div>
         <nav class="profile-list" aria-label="Select a profile" data-id="library"></nav>
@@ -43,6 +50,13 @@
       <article data-id="record">
         <div class="profile-top"><div class="profile-text"><div class="eyebrow" data-id="section"></div><h2 id="profile-heading" tabindex="-1" data-id="name"></h2><p class="sub" data-id="availability"></p></div><button class="share" type="button" data-id="share"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 14 4-4m-6 6-1 1a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m2 0 1-1a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0" transform="translate(1 0)"></path></svg>Copy link</button></div>
         <div data-id="copy-fallback" class="fallback" hidden><label for="share-url">Profile link</label><input id="share-url" readonly></div>
+        <section class="comparison-panel" data-id="comparison" aria-labelledby="comparison-title" hidden>
+          <div class="comparison-head"><div><div class="eyebrow">LOCAL / REMOTE COMPARISON</div><h3 id="comparison-title" data-id="comparison-title"></h3></div>
+            <div class="mode-switch" role="group" aria-label="Execution mode"><button type="button" data-id="mode-local" aria-pressed="false">Local</button><button type="button" data-id="mode-remote" aria-pressed="false">Remote</button></div>
+          </div>
+          <div class="active-example"><span class="example-label" data-id="comparison-label"></span><code data-id="comparison-command"></code><p data-id="comparison-after"></p></div>
+          <details class="command-comparison" data-id="both"><summary>Compare both command lines</summary><div class="command-pair" data-id="comparison-pair"></div></details>
+        </section>
         <section class="map-panel" aria-labelledby="map-title">
           <div class="map-header"><div><div class="eyebrow map-eyebrow">FIG. 01 &nbsp;/&nbsp; NETWORK</div><h3 id="map-title">Connection path</h3></div><span data-id="topology" class="map-badge"></span></div>
           <div data-id="route" class="ra-route"></div><p data-id="pathcaption" class="map-caption"></p>
