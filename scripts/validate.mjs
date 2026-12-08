@@ -1,0 +1,226 @@
+#!/usr/bin/env node
+// Run from any directory with Node 18+. Default checks are offline and read-only.
+// Pass --check-urls to also request every distinct external reference.
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { isIP } from 'node:net';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Script } from 'node:vm';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const read = p => readFileSync(path.join(root, p), 'utf8').replace(/^\uFEFF/, '');
+const check = (ok, message) => assert.ok(ok, message);
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const string = v => typeof v === 'string' && Boolean(v.trim());
+const fields = (obj, keys, where) => {
+  check(obj && typeof obj === 'object' && !Array.isArray(obj), where + ': expected object');
+  for (const key of keys.split(' ')) check(string(obj[key]), where + ': missing text for ' + key);
+};
+const list = (arr, where) => { check(Array.isArray(arr) && arr.length > 0, where + ': expected nonempty list'); return arr; };
+const unique = (arr, where) => check(new Set(arr).size === arr.length, where + ': duplicate value');
+const slug = s => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const sha = s => createHash('sha256').update(s).digest('hex');
+const sourceUrls = new Set(), allLinks = new Set();
+const summary = { nodes: 0, flows: 0, probes: 0, scriptImages: 0 };
+const flags = process.argv.slice(2);
+check(flags.every(f => f === '--check-urls'), 'Usage: node scripts/validate.mjs [--check-urls]');
+
+// Accept a JSON array literal only. Do not execute catalog files to read their data.
+function loadFile(file, variable) {
+  const source = read(file);
+  const match = source.match(new RegExp('^\\s*(?://[^\\n]*\\n\\s*)*const\\s+' + variable + '\\s*=\\s*(\\[[\\s\\S]*\\])\\s*;?\\s*$'));
+  check(match, file + ': expected a single declaration for ' + variable);
+  return list(JSON.parse(match[1]), file);
+}
+const remote = loadFile('assets/profiles.js', 'ATLAS_PROFILES');
+const management = loadFile('assets/management.js', 'ATLAS_MANAGEMENT');
+const all = remote.concat(management), byName = new Map(all.map(p => [p.name, p]));
+check(byName.size === all.length, 'Profile names must be unique');
+
+function publicLink(raw, where) {
+  check(string(raw) && !/[\s\\]/.test(raw), where + ': malformed reference URL: ' + raw);
+  let u; try { u = new URL(raw); } catch { throw Error(where + ': malformed URL ' + raw); }
+  check(/^https?:$/.test(u.protocol) && u.hostname.includes('.') && !u.username && !u.password, where + ': invalid reference ' + raw);
+  allLinks.add(raw);
+}
+for (const p of all) {
+  fields(p, 'name group section platform availability pivot', p.name || 'profile');
+  check(slug(p.name), 'Empty permalink for ' + p.name);
+  const urls = list(p.sources, p.name + '/sources').map(s => {
+    fields(s, 'title url', p.name + '/source'); publicLink(s.url, p.name); sourceUrls.add(s.url); return s.url;
+  });
+  unique(urls, p.name + '/sources');
+}
+const ids = all.map(p => slug(p.name)); unique(ids, 'Profile permalinks');
+const remoteIDs = new Set(remote.map(p => slug(p.name))), managedNames = new Set(management.map(p => p.name));
+// Existing public permalinks. Additions may appear anywhere in either dataset.
+const releaseIDs = `psexec-psexesvc winrm-command-line-client windows-remote-shell-winrs powershell-remoting-over-winrm cim-inventory-over-ws-man wmi-inventory-over-dcom remote-desktop-connection-rdp remote-desktop-via-rd-gateway microsoft-quick-assist microsoft-intune-remote-help configuration-manager-remote-control service-control-manager-sc task-scheduler-remote-management remote-registry event-viewer-windows-event-utility smb-file-share-access windows-remote-assistance-msra windows-admin-center-gateway hyper-v-virtual-machine-connection teamviewer-host anydesk connectwise-screenconnect splashtop-streamer splashtop-sos beyondtrust-remote-support-attended-client logmein-central-pro logmein-resolve-goto-resolve chrome-remote-desktop-unattended-host rustdesk-self-hosted-relay realvnc-connect-direct tightvnc ultravnc radmin-server-3 remote-utilities-host dameware-mini-remote-control meshcentral n-able-take-control zoho-assist-unattended-access remotepc isl-online-alwayson simplehelp-remote-access kaseya-vsa-live-connect manageengine-endpoint-central-remote-control atera-splashtop-integration dwservice-installed-agent openssh-interactive-shell putty-and-plink-over-ssh windows-openssh-server powershell-remoting-over-ssh sftp-clients-and-winscp openssh-scp-file-copy rsync-over-ssh rsync-daemon mosh-mobile-terminal xrdp-with-an-xorg-desktop gnome-remote-desktop tigervnc-virtual-desktop tigervnc-shared-physical-display macos-screen-sharing apple-remote-desktop-management cockpit-web-console apache-guacamole-ssh-gateway x2go-desktop-over-ssh samba-smb-file-server dropbear-ssh amazon-dcv-virtual-desktop nomachine-nx-desktop legacy-telnet-terminal vsftpd-passive-ftp-or-ftps paexec pdq-deploy aws-systems-manager-session-manager microsoft-azure-bastion azure-virtual-desktop google-cloud-iap-for-ssh citrix-workspace-and-windows-vda omnissa-horizon-blast-extreme ninjaone-remote datto-rmm-web-remote action1-remote-desktop visual-studio-code-remote-tunnels tailscale-ssh wireguard-for-windows openvpn-community dell-idrac9-virtual-console`.split(/\s+/);
+for (const id of releaseIDs) check(remoteIDs.has(id), 'Missing original remote permalink #' + id);
+const aliases = { 'mmc-exe': 'Microsoft Management Console (mmc.exe)', 'reg-exe': 'Registry CLI (reg.exe)' };
+for (const [id, name] of Object.entries(aliases)) {
+  const p = byName.get(name);
+  check(p?.exe === id.replace('-exe', '.exe') && (p.mode ?? 'local') === 'local', 'Missing local primary profile: ' + name);
+  check(!ids.includes(id), 'Permalink shadows route alias: ' + id);
+}
+
+const roles = ['client', 'endpoint', 'relay'];
+function fictionalHost(h, where) {
+  fields(h, 'name ip', where);
+  check(/^[a-z0-9][a-z0-9.-]*\.example$/i.test(h.name), where + ': expected an example hostname');
+  check(isIP(h.ip) === 4 && /^(?:192\.0\.2|198\.51\.100|203\.0\.113)\./.test(h.ip), where + ': expected an RFC 5737 address');
+}
+for (const [i, p] of remote.entries()) {
+  fields(p, 'note mode', p.name);
+  check(['direct', 'brokered', 'peer'].includes(p.mode), p.name + ': unknown remote mode');
+  for (const role of roles) fictionalHost(p.hosts?.[role], p.name + '/' + role);
+  unique(roles.map(k => p.hosts[k].ip), p.name + '/host addresses');
+  unique(roles.map(k => p.hosts[k].name), p.name + '/hostnames');
+  for (const key of ['client', 'endpoint']) {
+    check(list(p[key], p.name + '/' + key).every(string), p.name + ': invalid executable names');
+    unique(p[key], p.name + '/' + key);
+  }
+  check(p.clients && typeof p.clients === 'object' && Object.keys(p.clients).length === p.client.length, p.name + ': operator commands do not match executable list');
+  for (const exe of p.client) {
+    check(has(p.clients, exe) && string(p.clients[exe]), p.name + ': missing command for ' + exe);
+    for (const m of p.clients[exe].matchAll(/\{([^}]+)\}/g)) check(['client', 'target', 'relay'].includes(m[1]), p.name + ': unrecognized command placeholder ' + m[0]);
+  }
+  const pairs = new Set(), images = new Set();
+  for (const [j, f] of list(p.flows, p.name + '/flows').entries()) {
+    fields(f, 'from to proto detail', p.name + '/flow');
+    check(roles.includes(f.from) && roles.includes(f.to) && f.from !== f.to, p.name + ': invalid network roles');
+    check(/^\d+$/.test(String(f.port)) && Number(f.port) >= 1 && Number(f.port) <= 65535, p.name + ': invalid destination port ' + f.port);
+    check(51311 + i * 37 + j * 5 <= 65535, p.name + ': rendered synthetic source port exceeds 65535');
+    pairs.add([f.from, f.to].sort().join('-')); summary.flows++;
+  }
+  const relayed = [...pairs].some(pair => pair.includes('relay'));
+  check((p.mode === 'brokered') === relayed && Boolean(p.relay) === relayed, p.name + ': relay description, mode and flows disagree');
+  check(relayed ? pairs.has('client-relay') && pairs.has('endpoint-relay') : pairs.has('client-endpoint'), p.name + ': incomplete illustrated route');
+  for (const t of list(p.trees, p.name + '/trees')) {
+    fields(t, 'label', p.name + '/tree');
+    let last = -1;
+    for (const n of list(t.nodes, p.name + '/tree nodes')) {
+      fields(n, 'exe cmd role', p.name + '/node');
+      check(Number.isInteger(n.d) && n.d >= 0 && n.d <= last + 1, p.name + ': missing parent for ' + n.exe);
+      last = n.d; images.add(n.exe.toLowerCase()); summary.nodes++;
+    }
+  }
+  check(p.endpoint.some(exe => images.has(exe.toLowerCase())), p.name + ': no endpoint executable appears in its trees');
+}
+for (const p of management) {
+  fields(p, 'exe cmd role', p.name);
+  if (has(p, 'treeImage')) {
+    fields(p, 'treeImage', p.name);
+    const words = p.cmd.match(/^\s*(?:"([^"]+)"|'([^']+)'|(\S+))\s+(.*)$/);
+    const first = words && (words[1] || words[2] || words[3]);
+    const basename = value => value.split(/[\\/]/).at(-1).toLowerCase();
+    check(!/[\\/\s]/.test(p.treeImage) && first && basename(first) === p.treeImage.toLowerCase(), p.name + ': interpreter image must be the basename of the command-line process');
+    check(words[4].toLowerCase().includes(p.exe.toLowerCase()), p.name + ': command line omits the script entry point');
+    summary.scriptImages++;
+  }
+  const mode = p.mode ?? 'local';
+  check(['local', 'client', 'probe'].includes(mode), p.name + ': unknown management mode');
+  check(p.parent == null || string(p.parent), p.name + ': invalid parent');
+  if (has(p, 'aliases')) {
+    check(Array.isArray(p.aliases) && p.aliases.every(string), p.name + ': invalid search aliases');
+    unique(p.aliases, p.name + '/aliases');
+  }
+  for (const key of ['note', 'network']) if (has(p, key)) check(string(p[key]), p.name + ': empty ' + key);
+  if (mode === 'probe') {
+    check(['icmp', 'dns'].includes(p.probe) && string(p.network), p.name + ': unsupported probe or missing explanation');
+    check(p.cmd.includes(p.probe === 'dns' ? '192.0.2.53' : '192.0.2.40'), p.name + ': command does not match the illustrated diagnostic destination');
+    summary.probes++;
+  } else check(p.probe == null, p.name + ': diagnostic destination on non-probe profile');
+  for (const key of ['flows', 'hosts', 'trees']) check(!has(p, key), p.name + ': ignored remote schema field ' + key);
+  summary.nodes += p.parent === null ? 1 : 2;
+}
+
+const index = read('index.html'), coverage = read('coverage.html'), app = read('assets/app.js');
+new Script(app, { filename: 'assets/app.js' }); // Parse only.
+const attrs = (html, key) => Array.from(html.matchAll(new RegExp('\\s' + key + '="([^"]+)"', 'gi')), m => m[1]);
+const allIDs = new Set(ids.concat(Object.keys(aliases))), tabs = attrs(index, 'data-tab'), hooks = attrs(index, 'data-id');
+unique(tabs, 'Navigation tabs'); unique(hooks, 'HTML data-id attributes'); unique(attrs(index, 'id'), 'HTML id attributes');
+for (const tab of ['atlas', 'practice', 'guide']) check(tabs.includes(tab) && hooks.includes(tab + '-view'), 'Missing tab or panel: ' + tab);
+for (const [id, name] of Object.entries(aliases)) check(app.includes(JSON.stringify(id) + ':' + JSON.stringify(name)), 'Missing canonical route #' + id);
+for (const [, key] of app.matchAll(/\bby\("([\w-]+)"\)/g)) check(hooks.includes(key), 'assets/app.js refers to a missing HTML component: ' + key);
+for (const [, key] of app.matchAll(/getElementById\("([\w-]+)"\)/g)) check(attrs(index, 'id').includes(key), 'Missing HTML id: ' + key);
+const scripts = [...index.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m => m[1].replace(/^\.\//, ''));
+const scriptOrder = ['assets/profiles.js', 'assets/management.js', 'assets/app.js'].map(n => scripts.indexOf(n));
+check(scriptOrder[0] >= 0 && scriptOrder[0] < scriptOrder[1] && scriptOrder[1] < scriptOrder[2], 'Atlas data scripts must load before the app');
+for (const [doc, html] of [['index.html', index], ['coverage.html', coverage]]) {
+  const htmlIDs = attrs(html, 'id');
+  for (const raw of [...attrs(html, 'src'), ...attrs(html, 'href')]) {
+    if (/^https?:\/\//i.test(raw)) {
+      publicLink(raw, doc);
+      const evidenceFile = raw.match(/^https:\/\/github\.com\/HisokaScripter\/soc-remote-access-atlas\/blob\/main\/(evidence\/[\w.-]+)$/i);
+      if (evidenceFile) check(existsSync(path.join(root, evidenceFile[1])), doc + ': missing linked evidence file ' + evidenceFile[1]);
+      continue;
+    }
+    if (raw.startsWith('#')) {
+      const h = raw.slice(1); check(h.startsWith('profile=') ? allIDs.has(h.slice(8)) : tabs.includes(h) || htmlIDs.includes(h), doc + ': broken fragment ' + raw);
+      continue;
+    }
+    check(!/^[/\\]|^[\w+.-]+:/.test(raw), doc + ': expected a project-relative link: ' + raw);
+    const target = path.resolve(root, path.dirname(doc), decodeURIComponent(raw.split(/[?#]/)[0]) || doc);
+    const rel = path.relative(root, target);
+    check(!rel.startsWith('..' + path.sep) && !path.isAbsolute(rel) && existsSync(target), doc + ': missing project link ' + raw);
+    check(statSync(target).isFile() || existsSync(path.join(target, 'index.html')), doc + ': linked directory has no index: ' + raw);
+  }
+}
+
+const lines = read('evidence/windows-command-map.tsv').trimEnd().split(/\r?\n/);
+check(lines.shift() === 'learn_topic\tdisposition\tprofile_or_host', 'Wrong Windows map header');
+const topics = new Map(), indexRows = new Set(['command-line-syntax-key', 'commands-by-server-role', 'print-command-reference', 'remote-desktop-services-terminal-services-command-reference', 'services-for-network-file-system-command-reference', 'windows-commands', 'windows-server-backup-command-reference']);
+for (const line of lines) {
+  const [topic, kind, name, ...extra] = line.split('\t');
+  check(!extra.length && /^[a-z0-9][a-z0-9._-]*$/.test(topic) && !topics.has(topic), 'Duplicate or malformed Windows topic ' + topic);
+  switch (kind) {
+    case 'profile/host': check(managedNames.has(name) && byName.get(name).platform === 'Windows' && !indexRows.has(topic), 'Missing or invalid Windows profile for ' + topic + ': ' + name); break;
+    case 'existing remote profile': check(byName.has(name) && remoteIDs.has(slug(name)) && !indexRows.has(topic), 'Missing remote profile for ' + topic + ': ' + name); break;
+    case 'index or syntax reference': check(indexRows.has(topic) && name === 'No independent process', 'Unrecognized index-only Windows topic: ' + topic); break;
+    default: throw Error('Unresolved Windows command mapping: ' + topic + ' / ' + kind);
+  }
+  topics.set(topic, name);
+}
+// Digest of sorted independent upstream .md basenames, one per line incl. final LF.
+// To update, compare the TSV with the new pinned upstream Git tree before changing this digest.
+const pinnedCommit = '4dc51609d4d3ff94d8152f20b73495d3d9789520';
+const topicDigest = '4f1cf0049ca3a4b65009d921d5c0688217ebc51b7f8bdc30a6e19ce72be8b757';
+check(coverage.includes('/tree/' + pinnedCommit + '/WindowsServerDocs/administration/windows-commands'), 'Coverage page points to a different upstream Windows snapshot');
+check(sha([...topics.keys()].sort().join('\n') + '\n') === topicDigest, 'Missing, extra or renamed Windows topic relative to the pinned Microsoft snapshot');
+for (const [topic, image] of Object.entries({ dir: 'cmd.exe', copy: 'cmd.exe', 'select-disk': 'diskpart.exe', 'reg-query': 'reg.exe', mmc: 'mmc.exe', 'sc-query': 'sc.exe', 'ftp.mdir': 'ftp.exe' })) {
+  check(byName.get(topics.get(topic))?.exe === image, 'Wrong host for Windows topic ' + topic + ': expected ' + image);
+}
+const metrics = new Map([...coverage.matchAll(/<strong>([\d,]+)<\/strong>\s*<span>([^<]+)<\/span>/g)].map(m => [m[2], Number(m[1].replaceAll(',', ''))]));
+for (const [label, expected] of [['Remote access and related scenarios', remote.length], ['General management profiles', management.length], ['Distinct reference URLs in profiles', sourceUrls.size]]) {
+  check(metrics.get(label) === expected, 'Stale coverage count for ' + label + ': expected ' + expected);
+}
+const decode = value => value.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(?:39|x27);/gi, "'").replace(/&quot;/g, '"');
+const sectionRows = [...coverage.matchAll(/<tr>\s*<td>([^<]+)<\/td>\s*<td>([\d,]+)<\/td>\s*<\/tr>/g)];
+const counts = new Map(); for (const p of all) counts.set(p.section, (counts.get(p.section) ?? 0) + 1);
+check(sectionRows.length === counts.size, 'Coverage collection table is stale');
+unique(sectionRows.map(m => decode(m[1])), 'Coverage table sections');
+for (const [, title, n] of sectionRows) check(counts.get(decode(title)) === Number(n.replaceAll(',', '')), 'Stale collection total for ' + title);
+console.log(`OK · ${all.length} profiles (${remote.length} remote, ${management.length} management), ${counts.size} collections, ${summary.nodes} process nodes, ${summary.scriptImages} explicit script interpreters, ${summary.flows} network events, ${summary.probes} diagnostic probes.`);
+console.log(`OK · ${releaseIDs.length} original permalinks, ${sourceUrls.size} distinct profile source URLs, page navigation and coverage totals, ${topics.size} pinned Windows topics.`);
+
+if (flags.includes('--check-urls')) {
+  const urls = [...new Set([...allLinks].map(raw => { const u = new URL(raw); u.hash = ''; return u.href; }))];
+  let cursor = 0; const failures = [];
+  async function request(url, method) {
+    const response = await fetch(url, { method, redirect: 'follow', signal: AbortSignal.timeout(20000), headers: { 'User-Agent': 'SOC-Atlas-link-validator/1.0' } });
+    await response.body?.cancel(); return response.status;
+  }
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    while (cursor < urls.length) {
+      const url = urls[cursor++];
+      try {
+        let status = await request(url, 'HEAD'); if (status >= 400) status = await request(url, 'GET');
+        if (status >= 400) failures.push(`${status} ${url}`);
+      } catch (error) { failures.push(error.message + ' ' + url); }
+    }
+  }));
+  if (failures.length) { console.error(failures.join('\n')); throw Error(failures.length + ' external URLs could not be verified. Check rate limits and publisher blocking before removal.'); }
+  console.log('OK · HTTP responses for ' + urls.length + ' distinct external reference URLs (fragments excluded).');
+} else console.log('External URL syntax was checked offline. Use --check-urls to verify current HTTP responses.');

@@ -1,0 +1,873 @@
+learn_topic	disposition	profile_or_host
+active	profile/host	diskpart.exe — disk and volume management
+add-alias	profile/host	diskshadow.exe — Disks, volumes and recovery
+add-volume	profile/host	diskshadow.exe — Disks, volumes and recovery
+add	profile/host	diskshadow.exe — Disks, volumes and recovery
+add_2	profile/host	diskpart.exe — disk and volume management
+adprep	profile/host	adprep.exe — Identity, policy, domain and security management
+append	profile/host	append.exe — Optional, deployment and historical helpers
+arp	profile/host	arp.exe — Network configuration and diagnostics
+assign	profile/host	diskpart.exe — disk and volume management
+assoc	profile/host	cmd.exe — Command Prompt
+at	profile/host	at.exe — Services, processes, scheduling and sessions
+atmadm	profile/host	atmadm.exe — Network configuration and diagnostics
+attach-vdisk	profile/host	diskpart.exe — disk and volume management
+attrib	profile/host	attrib.exe — Files, archives and printing
+attributes-disk	profile/host	diskpart.exe — disk and volume management
+attributes-volume	profile/host	diskpart.exe — disk and volume management
+attributes	profile/host	diskpart.exe — disk and volume management
+auditpol-backup	profile/host	auditpol.exe — Identity, policy, domain and security management
+auditpol-clear	profile/host	auditpol.exe — Identity, policy, domain and security management
+auditpol-get	profile/host	auditpol.exe — Identity, policy, domain and security management
+auditpol-list	profile/host	auditpol.exe — Identity, policy, domain and security management
+auditpol-remove	profile/host	auditpol.exe — Identity, policy, domain and security management
+auditpol-resourcesacl	profile/host	auditpol.exe — Identity, policy, domain and security management
+auditpol-restore	profile/host	auditpol.exe — Identity, policy, domain and security management
+auditpol-set	profile/host	auditpol.exe — Identity, policy, domain and security management
+auditpol	profile/host	auditpol.exe — Identity, policy, domain and security management
+autochk	profile/host	autochk.exe — Optional, deployment and historical helpers
+autoconv	profile/host	autoconv.exe — Optional, deployment and historical helpers
+autofmt	profile/host	autofmt.exe — Optional, deployment and historical helpers
+automount	profile/host	diskpart.exe — disk and volume management
+bcdboot	profile/host	bcdboot.exe — System configuration, devices and maintenance
+bcdedit	profile/host	bcdedit.exe — System configuration, devices and maintenance
+bdehdcfg-driveinfo	profile/host	bdehdcfg.exe — Disks, volumes and recovery
+bdehdcfg-newdriveletter	profile/host	bdehdcfg.exe — Disks, volumes and recovery
+bdehdcfg-quiet	profile/host	bdehdcfg.exe — Disks, volumes and recovery
+bdehdcfg-restart	profile/host	bdehdcfg.exe — Disks, volumes and recovery
+bdehdcfg-size	profile/host	bdehdcfg.exe — Disks, volumes and recovery
+bdehdcfg-target	profile/host	bdehdcfg.exe — Disks, volumes and recovery
+bdehdcfg	profile/host	bdehdcfg.exe — Disks, volumes and recovery
+begin-backup	profile/host	diskshadow.exe — Disks, volumes and recovery
+begin-restore	profile/host	diskshadow.exe — Disks, volumes and recovery
+bitsadmin-addfile	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-addfileset	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-addfilewithranges	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-cache-and-delete	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-cache-and-deleteurl	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-cache-and-getexpirationtime	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-cache-and-getlimit	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-cache-and-help	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-cache-and-info	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-cache-and-list	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-cache-and-setexpirationtime	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-cache-and-setlimit	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-cache-clear	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-cache	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-cancel	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-complete	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-create	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-examples	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getaclflags	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getbytestotal	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getbytestransferred	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getclientcertificate	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getcompletiontime	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getcreationtime	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getcustomheaders	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getdescription	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getdisplayname	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-geterror	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-geterrorcount	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getfilestotal	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getfilestransferred	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-gethelpertokenflags	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-gethelpertokensid	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-gethttpmethod	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getmaxdownloadtime	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getminretrydelay	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getmodificationtime	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getnoprogresstimeout	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getnotifycmdline	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getnotifyflags	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getnotifyinterface	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getowner	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getpeercachingflags	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getpriority	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getproxybypasslist	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getproxylist	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getproxyusage	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getreplydata	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getreplyfilename	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getreplyprogress	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getsecurityflags	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getstate	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-gettemporaryname	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-gettype	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-getvalidationstate	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-help	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-info	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-list	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-listfiles	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-makecustomheaderswriteonly	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-monitor	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-nowrap	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-peercaching-and-getconfigurationflags	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-peercaching-and-help	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-peercaching-and-setconfigurationflags	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-peercaching	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-peers-and-clear	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-peers-and-discover	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-peers-and-help	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-peers-and-list	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-peers	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-rawreturn	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-removeclientcertificate	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-removecredentials	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-replaceremoteprefix	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-reset	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-resume	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-setaclflag	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-setclientcertificatebyid	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-setclientcertificatebyname	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-setcredentials	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-setcustomheaders	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-setdescription	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-setdisplayname	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-sethelpertoken	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-sethelpertokenflags	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-sethttpmethod	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-setmaxdownloadtime	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-setminretrydelay	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-setnoprogresstimeout	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-setnotifycmdline	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-setnotifyflags	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-setpeercachingflags	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-setpriority	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-setproxysettings	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-setreplyfilename	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-setsecurityflags	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-setvalidationstate	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-suspend	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-takeownership	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-transfer	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-util-and-enableanalyticchannel	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-util-and-getieproxy	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-util-and-help	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-util-and-repairservice	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-util-and-setieproxy	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-util-and-version	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-util	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin-wrap	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bitsadmin	profile/host	bitsadmin.exe — Identity, policy, domain and security management
+bootcfg-addsw	profile/host	bootcfg.exe — System configuration, devices and maintenance
+bootcfg-copy	profile/host	bootcfg.exe — System configuration, devices and maintenance
+bootcfg-dbg1394	profile/host	bootcfg.exe — System configuration, devices and maintenance
+bootcfg-debug	profile/host	bootcfg.exe — System configuration, devices and maintenance
+bootcfg-default	profile/host	bootcfg.exe — System configuration, devices and maintenance
+bootcfg-delete	profile/host	bootcfg.exe — System configuration, devices and maintenance
+bootcfg-ems	profile/host	bootcfg.exe — System configuration, devices and maintenance
+bootcfg-query	profile/host	bootcfg.exe — System configuration, devices and maintenance
+bootcfg-raw	profile/host	bootcfg.exe — System configuration, devices and maintenance
+bootcfg-rmsw	profile/host	bootcfg.exe — System configuration, devices and maintenance
+bootcfg-timeout	profile/host	bootcfg.exe — System configuration, devices and maintenance
+bootcfg	profile/host	bootcfg.exe — System configuration, devices and maintenance
+break	profile/host	diskpart.exe — disk and volume management
+break_2	profile/host	diskshadow.exe — Disks, volumes and recovery
+cacls	profile/host	cacls.exe — Files, archives and printing
+call	profile/host	cmd.exe — Command Prompt
+cd	profile/host	cmd.exe — Command Prompt
+certreq_1	profile/host	certreq.exe — Identity, policy, domain and security management
+certutil	profile/host	certutil.exe — Identity, policy, domain and security management
+change-logon	profile/host	change.exe — Services, processes, scheduling and sessions
+change-port	profile/host	change.exe — Services, processes, scheduling and sessions
+change-user	profile/host	change.exe — Services, processes, scheduling and sessions
+change	profile/host	change.exe — Services, processes, scheduling and sessions
+chcp	profile/host	chcp.com — System configuration, devices and maintenance
+chdir	profile/host	cmd.exe — Command Prompt
+chglogon	profile/host	chglogon.exe — Services, processes, scheduling and sessions
+chgport	profile/host	chgport.exe — Services, processes, scheduling and sessions
+chgusr	profile/host	chgusr.exe — Services, processes, scheduling and sessions
+chkdsk	profile/host	chkdsk.exe — Disks, volumes and recovery
+chkntfs	profile/host	chkntfs.exe — Disks, volumes and recovery
+choice	profile/host	choice.exe — System configuration, devices and maintenance
+cipher	profile/host	cipher.exe — Disks, volumes and recovery
+clean	profile/host	diskpart.exe — disk and volume management
+cleanmgr	profile/host	Disk Cleanup (cleanmgr.exe)
+clip	profile/host	clip.exe — Files, archives and printing
+cls	profile/host	cmd.exe — Command Prompt
+cmd	profile/host	cmd.exe — Command Prompt
+cmdkey	profile/host	cmdkey.exe — Identity, policy, domain and security management
+cmstp	profile/host	cmstp.exe — Optional, deployment and historical helpers
+color	profile/host	cmd.exe — Command Prompt
+command-line-syntax-key	index or syntax reference	No independent process
+commands-by-server-role	index or syntax reference	No independent process
+comp	profile/host	comp.exe — Files, archives and printing
+compact-vdisk	profile/host	diskpart.exe — disk and volume management
+compact	profile/host	compact.exe — Disks, volumes and recovery
+convert-basic	profile/host	diskpart.exe — disk and volume management
+convert-dynamic	profile/host	diskpart.exe — disk and volume management
+convert-gpt	profile/host	diskpart.exe — disk and volume management
+convert-mbr	profile/host	diskpart.exe — disk and volume management
+convert	profile/host	diskpart.exe — disk and volume management
+copy	profile/host	cmd.exe — Command Prompt
+create-partition-efi	profile/host	diskpart.exe — disk and volume management
+create-partition-extended	profile/host	diskpart.exe — disk and volume management
+create-partition-logical	profile/host	diskpart.exe — disk and volume management
+create-partition-msr	profile/host	diskpart.exe — disk and volume management
+create-partition-primary	profile/host	diskpart.exe — disk and volume management
+create-volume-mirror	profile/host	diskpart.exe — disk and volume management
+create-volume-raid	profile/host	diskpart.exe — disk and volume management
+create-volume-simple	profile/host	diskpart.exe — disk and volume management
+create-volume-stripe	profile/host	diskpart.exe — disk and volume management
+create	profile/host	diskpart.exe — disk and volume management
+create_2	profile/host	diskshadow.exe — Disks, volumes and recovery
+cscript	profile/host	cscript.exe — console script host
+date	profile/host	cmd.exe — Command Prompt
+dcdiag	profile/host	dcdiag.exe — Identity, policy, domain and security management
+dcgpofix	profile/host	dcgpofix.exe — Identity, policy, domain and security management
+dcpromo	profile/host	dcpromo.exe — Identity, policy, domain and security management
+defrag	profile/host	defrag.exe — Disks, volumes and recovery
+del	profile/host	cmd.exe — Command Prompt
+delete-disk	profile/host	diskpart.exe — disk and volume management
+delete-partition	profile/host	diskpart.exe — disk and volume management
+delete-shadows	profile/host	diskshadow.exe — Disks, volumes and recovery
+delete-volume	profile/host	diskpart.exe — disk and volume management
+delete	profile/host	diskpart.exe — disk and volume management
+detach-vdisk	profile/host	diskpart.exe — disk and volume management
+detail-disk	profile/host	diskpart.exe — disk and volume management
+detail-partition	profile/host	diskpart.exe — disk and volume management
+detail-vdisk	profile/host	diskpart.exe — disk and volume management
+detail-volume	profile/host	diskpart.exe — disk and volume management
+detail	profile/host	diskpart.exe — disk and volume management
+dfsdiag-testdcs	profile/host	dfsdiag.exe — Identity, policy, domain and security management
+dfsdiag-testdfsconfig	profile/host	dfsdiag.exe — Identity, policy, domain and security management
+dfsdiag-testdfsintegrity	profile/host	dfsdiag.exe — Identity, policy, domain and security management
+dfsdiag-testreferral	profile/host	dfsdiag.exe — Identity, policy, domain and security management
+dfsdiag-testsites	profile/host	dfsdiag.exe — Identity, policy, domain and security management
+dfsdiag	profile/host	dfsdiag.exe — Identity, policy, domain and security management
+dfsrmig	profile/host	dfsrmig.exe — Identity, policy, domain and security management
+dfsutil	profile/host	dfsutil.exe — Identity, policy, domain and security management
+diantz	profile/host	diantz.exe — Files, archives and printing
+dir	profile/host	cmd.exe — Command Prompt
+diskcomp	profile/host	diskcomp.com — Disks, volumes and recovery
+diskcopy	profile/host	diskcopy.com — Disks, volumes and recovery
+diskpart-scripts-and-examples	profile/host	diskpart.exe — disk and volume management
+diskpart	profile/host	diskpart.exe — disk and volume management
+diskperf	profile/host	diskperf.exe — Disks, volumes and recovery
+diskraid	profile/host	diskraid.exe — Disks, volumes and recovery
+diskshadow	profile/host	diskshadow.exe — Disks, volumes and recovery
+dispdiag	profile/host	dispdiag.exe — System configuration, devices and maintenance
+dnscmd	profile/host	dnscmd.exe — Identity, policy, domain and security management
+doskey	profile/host	doskey.exe — System configuration, devices and maintenance
+driverquery	profile/host	driverquery.exe — System configuration, devices and maintenance
+dtrace	profile/host	dtrace.exe — Optional, deployment and historical helpers
+echo	profile/host	cmd.exe — Command Prompt
+edit	profile/host	edit.com — Optional, deployment and historical helpers
+end-backup	profile/host	diskshadow.exe — Disks, volumes and recovery
+end-restore	profile/host	diskshadow.exe — Disks, volumes and recovery
+endlocal	profile/host	cmd.exe — Command Prompt
+erase	profile/host	cmd.exe — Command Prompt
+eventcreate	profile/host	eventcreate.exe — System configuration, devices and maintenance
+evntcmd	profile/host	evntcmd.exe — System configuration, devices and maintenance
+exec	profile/host	diskshadow.exe — Disks, volumes and recovery
+exit-diskshadow	profile/host	diskshadow.exe — Disks, volumes and recovery
+exit	profile/host	diskpart.exe — disk and volume management
+expand-vdisk	profile/host	diskpart.exe — disk and volume management
+expand	profile/host	expand.exe — Files, archives and printing
+expose	profile/host	diskshadow.exe — Disks, volumes and recovery
+extend	profile/host	diskpart.exe — disk and volume management
+extract	profile/host	extrac32.exe — Files, archives and printing
+fc	profile/host	fc.exe — Files, archives and printing
+filesystems	profile/host	diskpart.exe — disk and volume management
+find	profile/host	find.exe — Files, archives and printing
+findstr	profile/host	findstr.exe — Files, archives and printing
+finger	profile/host	finger.exe — Network configuration and diagnostics
+flattemp	profile/host	flattemp.exe — Services, processes, scheduling and sessions
+fondue	profile/host	fondue.exe — System configuration, devices and maintenance
+for	profile/host	cmd.exe — Command Prompt
+forfiles	profile/host	forfiles.exe — Files, archives and printing
+format	profile/host	diskpart.exe — disk and volume management
+freedisk	profile/host	freedisk.exe — Optional, deployment and historical helpers
+fsutil-8dot3name	profile/host	fsutil.exe — Disks, volumes and recovery
+fsutil-behavior	profile/host	fsutil.exe — Disks, volumes and recovery
+fsutil-clfs	profile/host	fsutil.exe — Disks, volumes and recovery
+fsutil-devdrv	profile/host	fsutil.exe — Disks, volumes and recovery
+fsutil-dirty	profile/host	fsutil.exe — Disks, volumes and recovery
+fsutil-file	profile/host	fsutil.exe — Disks, volumes and recovery
+fsutil-fsinfo	profile/host	fsutil.exe — Disks, volumes and recovery
+fsutil-hardlink	profile/host	fsutil.exe — Disks, volumes and recovery
+fsutil-objectid	profile/host	fsutil.exe — Disks, volumes and recovery
+fsutil-quota	profile/host	fsutil.exe — Disks, volumes and recovery
+fsutil-repair	profile/host	fsutil.exe — Disks, volumes and recovery
+fsutil-reparsepoint	profile/host	fsutil.exe — Disks, volumes and recovery
+fsutil-resource	profile/host	fsutil.exe — Disks, volumes and recovery
+fsutil-sparse	profile/host	fsutil.exe — Disks, volumes and recovery
+fsutil-tiering	profile/host	fsutil.exe — Disks, volumes and recovery
+fsutil-transaction	profile/host	fsutil.exe — Disks, volumes and recovery
+fsutil-usn	profile/host	fsutil.exe — Disks, volumes and recovery
+fsutil-volume	profile/host	fsutil.exe — Disks, volumes and recovery
+fsutil-wim	profile/host	fsutil.exe — Disks, volumes and recovery
+fsutil	profile/host	fsutil.exe — Disks, volumes and recovery
+ftp-append	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-ascii	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-bell_1	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-binary	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-bye	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-cd	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-close_1	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-debug	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-delete	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-dir	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-disconnect_1	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-get	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-glob_1	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-hash_1	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-lcd	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-literal_1	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-ls_1	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-mget	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-mkdir	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-mls_1	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-mput_1	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-open_1	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-prompt_1	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-put	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-pwd_1	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-quit	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-quote	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-recv	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-remotehelp_1	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-rename	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-rmdir	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-send_1	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-status	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-trace_1	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-type	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-user	profile/host	ftp.exe — Network configuration and diagnostics
+ftp-verbose_1	profile/host	ftp.exe — Network configuration and diagnostics
+ftp	profile/host	ftp.exe — Network configuration and diagnostics
+ftp.mdelete_1	profile/host	ftp.exe — Network configuration and diagnostics
+ftp.mdir	profile/host	ftp.exe — Network configuration and diagnostics
+ftype	profile/host	cmd.exe — Command Prompt
+fveupdate	profile/host	FveUpdate.exe — Optional, deployment and historical helpers
+getmac	profile/host	getmac.exe — Network configuration and diagnostics
+gettype	profile/host	gettype.exe — Optional, deployment and historical helpers
+goto	profile/host	cmd.exe — Command Prompt
+gpfixup	profile/host	gpfixup.exe — Identity, policy, domain and security management
+gpresult	profile/host	gpresult.exe — Identity, policy, domain and security management
+gpt	profile/host	diskpart.exe — disk and volume management
+gpupdate	profile/host	gpupdate.exe — Identity, policy, domain and security management
+graftabl	profile/host	graftabl.com — Optional, deployment and historical helpers
+help	profile/host	help.exe — System configuration, devices and maintenance
+helpctr	profile/host	helpctr.exe — Optional, deployment and historical helpers
+hostname	profile/host	hostname.exe — Network configuration and diagnostics
+icacls	profile/host	icacls.exe — Files, archives and printing
+if	profile/host	cmd.exe — Command Prompt
+import	profile/host	diskshadow.exe — Disks, volumes and recovery
+import_1	profile/host	diskpart.exe — disk and volume management
+inactive	profile/host	diskpart.exe — disk and volume management
+ipconfig	profile/host	ipconfig.exe — Network configuration and diagnostics
+ipxroute	profile/host	ipxroute.exe — Network configuration and diagnostics
+irftp	profile/host	irftp.exe — Network configuration and diagnostics
+jetpack	profile/host	jetpack.exe — Optional, deployment and historical helpers
+klist	profile/host	klist.exe — Identity, policy, domain and security management
+ksetup-addenctypeattr	profile/host	ksetup.exe — Identity, policy, domain and security management
+ksetup-addhosttorealmmap	profile/host	ksetup.exe — Identity, policy, domain and security management
+ksetup-addkdc	profile/host	ksetup.exe — Identity, policy, domain and security management
+ksetup-addkpasswd	profile/host	ksetup.exe — Identity, policy, domain and security management
+ksetup-addrealmflags	profile/host	ksetup.exe — Identity, policy, domain and security management
+ksetup-changepassword	profile/host	ksetup.exe — Identity, policy, domain and security management
+ksetup-delenctypeattr	profile/host	ksetup.exe — Identity, policy, domain and security management
+ksetup-delhosttorealmmap	profile/host	ksetup.exe — Identity, policy, domain and security management
+ksetup-delkdc	profile/host	ksetup.exe — Identity, policy, domain and security management
+ksetup-delkpasswd	profile/host	ksetup.exe — Identity, policy, domain and security management
+ksetup-delrealmflags	profile/host	ksetup.exe — Identity, policy, domain and security management
+ksetup-domain	profile/host	ksetup.exe — Identity, policy, domain and security management
+ksetup-dumpstate	profile/host	ksetup.exe — Identity, policy, domain and security management
+ksetup-getenctypeattr	profile/host	ksetup.exe — Identity, policy, domain and security management
+ksetup-listrealmflags	profile/host	ksetup.exe — Identity, policy, domain and security management
+ksetup-mapuser	profile/host	ksetup.exe — Identity, policy, domain and security management
+ksetup-removerealm	profile/host	ksetup.exe — Identity, policy, domain and security management
+ksetup-server	profile/host	ksetup.exe — Identity, policy, domain and security management
+ksetup-setcomputerpassword	profile/host	ksetup.exe — Identity, policy, domain and security management
+ksetup-setenctypeattr	profile/host	ksetup.exe — Identity, policy, domain and security management
+ksetup-setrealm	profile/host	ksetup.exe — Identity, policy, domain and security management
+ksetup-setrealmflags	profile/host	ksetup.exe — Identity, policy, domain and security management
+ksetup	profile/host	ksetup.exe — Identity, policy, domain and security management
+ktmutil	profile/host	ktmutil.exe — Identity, policy, domain and security management
+ktpass	profile/host	ktpass.exe — Identity, policy, domain and security management
+label	profile/host	label.exe — Disks, volumes and recovery
+list-providers	profile/host	diskshadow.exe — Disks, volumes and recovery
+list-shadows	profile/host	diskshadow.exe — Disks, volumes and recovery
+list-volume	profile/host	diskpart.exe — disk and volume management
+list-writers	profile/host	diskshadow.exe — Disks, volumes and recovery
+list	profile/host	diskpart.exe — disk and volume management
+list_2	profile/host	diskshadow.exe — Disks, volumes and recovery
+load-metadata	profile/host	diskshadow.exe — Disks, volumes and recovery
+lodctr	profile/host	lodctr.exe — System configuration, devices and maintenance
+logman-create-alert	profile/host	logman.exe — System configuration, devices and maintenance
+logman-create-api	profile/host	logman.exe — System configuration, devices and maintenance
+logman-create-cfg	profile/host	logman.exe — System configuration, devices and maintenance
+logman-create-counter	profile/host	logman.exe — System configuration, devices and maintenance
+logman-create-trace	profile/host	logman.exe — System configuration, devices and maintenance
+logman-create	profile/host	logman.exe — System configuration, devices and maintenance
+logman-delete	profile/host	logman.exe — System configuration, devices and maintenance
+logman-import-export	profile/host	logman.exe — System configuration, devices and maintenance
+logman-query	profile/host	logman.exe — System configuration, devices and maintenance
+logman-start-stop	profile/host	logman.exe — System configuration, devices and maintenance
+logman-update-alert	profile/host	logman.exe — System configuration, devices and maintenance
+logman-update-api	profile/host	logman.exe — System configuration, devices and maintenance
+logman-update-cfg	profile/host	logman.exe — System configuration, devices and maintenance
+logman-update-counter	profile/host	logman.exe — System configuration, devices and maintenance
+logman-update-trace	profile/host	logman.exe — System configuration, devices and maintenance
+logman-update	profile/host	logman.exe — System configuration, devices and maintenance
+logman	profile/host	logman.exe — System configuration, devices and maintenance
+logoff	profile/host	logoff.exe — Services, processes, scheduling and sessions
+lpq	profile/host	lpq.exe — Files, archives and printing
+lpr	profile/host	lpr.exe — Files, archives and printing
+macfile	profile/host	macfile.exe — Optional, deployment and historical helpers
+makecab	profile/host	makecab.exe — Files, archives and printing
+manage-bde-autounlock	profile/host	manage-bde.exe — Disks, volumes and recovery
+manage-bde-changekey	profile/host	manage-bde.exe — Disks, volumes and recovery
+manage-bde-changepassword	profile/host	manage-bde.exe — Disks, volumes and recovery
+manage-bde-changepin	profile/host	manage-bde.exe — Disks, volumes and recovery
+manage-bde-forcerecovery	profile/host	manage-bde.exe — Disks, volumes and recovery
+manage-bde-keypackage	profile/host	manage-bde.exe — Disks, volumes and recovery
+manage-bde-lock	profile/host	manage-bde.exe — Disks, volumes and recovery
+manage-bde-off	profile/host	manage-bde.exe — Disks, volumes and recovery
+manage-bde-on	profile/host	manage-bde.exe — Disks, volumes and recovery
+manage-bde-pause	profile/host	manage-bde.exe — Disks, volumes and recovery
+manage-bde-protectors	profile/host	manage-bde.exe — Disks, volumes and recovery
+manage-bde-resume	profile/host	manage-bde.exe — Disks, volumes and recovery
+manage-bde-setidentifier	profile/host	manage-bde.exe — Disks, volumes and recovery
+manage-bde-status	profile/host	manage-bde.exe — Disks, volumes and recovery
+manage-bde-tpm	profile/host	manage-bde.exe — Disks, volumes and recovery
+manage-bde-unlock	profile/host	manage-bde.exe — Disks, volumes and recovery
+manage-bde-upgrade	profile/host	manage-bde.exe — Disks, volumes and recovery
+manage-bde-wipefreespace	profile/host	manage-bde.exe — Disks, volumes and recovery
+manage-bde	profile/host	manage-bde.exe — Disks, volumes and recovery
+mapadmin	profile/host	mapadmin.exe — Optional, deployment and historical helpers
+mask	profile/host	diskshadow.exe — Disks, volumes and recovery
+md	profile/host	cmd.exe — Command Prompt
+merge-vdisk	profile/host	diskpart.exe — disk and volume management
+mkdir	profile/host	cmd.exe — Command Prompt
+mklink	profile/host	cmd.exe — Command Prompt
+mmc	profile/host	Microsoft Management Console (mmc.exe)
+mode	profile/host	mode.com — System configuration, devices and maintenance
+more	profile/host	more.com — Files, archives and printing
+mount	profile/host	mount.exe — Disks, volumes and recovery
+mountvol	profile/host	mountvol.exe — Disks, volumes and recovery
+move	profile/host	cmd.exe — Command Prompt
+mqbkup	profile/host	mqbkup.exe — Optional, deployment and historical helpers
+mqsvc	profile/host	mqsvc.exe — Optional, deployment and historical helpers
+mqtgsvc	profile/host	mqtgsvc.exe — Optional, deployment and historical helpers
+msdt	profile/host	msdt.exe — System configuration, devices and maintenance
+msg	profile/host	msg.exe — Services, processes, scheduling and sessions
+msiexec	profile/host	msiexec.exe — System configuration, devices and maintenance
+msinfo32	profile/host	System Information (msinfo32.exe)
+mstsc	existing remote profile	Remote Desktop Connection / RDP
+nbtstat	profile/host	nbtstat.exe — Network configuration and diagnostics
+net-print	profile/host	net.exe — Windows network and system administration
+net-user	profile/host	net.exe — Windows network and system administration
+netcfg	profile/host	netcfg.exe — Network configuration and diagnostics
+netdom-add	profile/host	netdom.exe — Identity, policy, domain and security management
+netdom-computername	profile/host	netdom.exe — Identity, policy, domain and security management
+netdom-join	profile/host	netdom.exe — Identity, policy, domain and security management
+netdom-move	profile/host	netdom.exe — Identity, policy, domain and security management
+netdom-movent4bdc	profile/host	netdom.exe — Identity, policy, domain and security management
+netdom-query	profile/host	netdom.exe — Identity, policy, domain and security management
+netdom-remove	profile/host	netdom.exe — Identity, policy, domain and security management
+netdom-renamecomputer	profile/host	netdom.exe — Identity, policy, domain and security management
+netdom-reset	profile/host	netdom.exe — Identity, policy, domain and security management
+netdom-resetpwd	profile/host	netdom.exe — Identity, policy, domain and security management
+netdom-trust	profile/host	netdom.exe — Identity, policy, domain and security management
+netdom-verify	profile/host	netdom.exe — Identity, policy, domain and security management
+netdom	profile/host	netdom.exe — Identity, policy, domain and security management
+netsh-add	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-advfirewall	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-branchcache	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-bridge	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-delete	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-dhcpclient	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-dnsclient	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-dump	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-exec	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-http	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-interface	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-ipsec	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-lan	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-mbn	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-namespace	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-netio	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-nlm	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-ras	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-rpc	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-set	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-show	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-trace	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-wcn	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-wfp	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-winhttp	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-winsock	profile/host	netsh.exe — Network configuration and diagnostics
+netsh-wlan	profile/host	netsh.exe — Network configuration and diagnostics
+netsh	profile/host	netsh.exe — Network configuration and diagnostics
+netstat	profile/host	netstat.exe — Network configuration and diagnostics
+nfsadmin	profile/host	nfsadmin.exe — Network configuration and diagnostics
+nfsshare	profile/host	nfsshare.exe — Network configuration and diagnostics
+nfsstat	profile/host	nfsstat.exe — Network configuration and diagnostics
+nlbmgr	profile/host	Network Load Balancing Manager (nlbmgr.exe)
+nslookup-exit-command	profile/host	nslookup.exe — Network configuration and diagnostics
+nslookup-finger-command	profile/host	nslookup.exe — Network configuration and diagnostics
+nslookup-help	profile/host	nslookup.exe — Network configuration and diagnostics
+nslookup-ls	profile/host	nslookup.exe — Network configuration and diagnostics
+nslookup-lserver	profile/host	nslookup.exe — Network configuration and diagnostics
+nslookup-root	profile/host	nslookup.exe — Network configuration and diagnostics
+nslookup-server	profile/host	nslookup.exe — Network configuration and diagnostics
+nslookup-set-all	profile/host	nslookup.exe — Network configuration and diagnostics
+nslookup-set-class	profile/host	nslookup.exe — Network configuration and diagnostics
+nslookup-set-d2	profile/host	nslookup.exe — Network configuration and diagnostics
+nslookup-set-debug	profile/host	nslookup.exe — Network configuration and diagnostics
+nslookup-set-domain	profile/host	nslookup.exe — Network configuration and diagnostics
+nslookup-set-port	profile/host	nslookup.exe — Network configuration and diagnostics
+nslookup-set-querytype	profile/host	nslookup.exe — Network configuration and diagnostics
+nslookup-set-recurse	profile/host	nslookup.exe — Network configuration and diagnostics
+nslookup-set-retry	profile/host	nslookup.exe — Network configuration and diagnostics
+nslookup-set-root	profile/host	nslookup.exe — Network configuration and diagnostics
+nslookup-set-search	profile/host	nslookup.exe — Network configuration and diagnostics
+nslookup-set-srchlist	profile/host	nslookup.exe — Network configuration and diagnostics
+nslookup-set-timeout	profile/host	nslookup.exe — Network configuration and diagnostics
+nslookup-set-type	profile/host	nslookup.exe — Network configuration and diagnostics
+nslookup-set-vc	profile/host	nslookup.exe — Network configuration and diagnostics
+nslookup-set	profile/host	nslookup.exe — Network configuration and diagnostics
+nslookup-view	profile/host	nslookup.exe — Network configuration and diagnostics
+nslookup	profile/host	nslookup.exe — Network configuration and diagnostics
+ntbackup	profile/host	ntbackup.exe — Disks, volumes and recovery
+ntcmdprompt	profile/host	cmd.exe — Command Prompt
+ntfrsutl	profile/host	ntfrsutl.exe — Identity, policy, domain and security management
+offline-disk	profile/host	diskpart.exe — disk and volume management
+offline-volume	profile/host	diskpart.exe — disk and volume management
+offline	profile/host	diskpart.exe — disk and volume management
+online-disk	profile/host	diskpart.exe — disk and volume management
+online-volume	profile/host	diskpart.exe — disk and volume management
+online	profile/host	diskpart.exe — disk and volume management
+openfiles	profile/host	openfiles.exe — Identity, policy, domain and security management
+pagefileconfig	profile/host	cscript.exe — console script host
+path	profile/host	cmd.exe — Command Prompt
+pathping	profile/host	pathping.exe — Network configuration and diagnostics
+pause	profile/host	cmd.exe — Command Prompt
+pbadmin	profile/host	pbadmin.exe — Optional, deployment and historical helpers
+pentnt	profile/host	pentnt.exe — Optional, deployment and historical helpers
+perfmon	profile/host	Resource Monitor (perfmon.exe)
+ping	profile/host	ping.exe — Network configuration and diagnostics
+pktmon-counters	profile/host	pktmon.exe — Network configuration and diagnostics
+pktmon-etl2pcap	profile/host	pktmon.exe — Network configuration and diagnostics
+pktmon-etl2txt	profile/host	pktmon.exe — Network configuration and diagnostics
+pktmon-filter-add	profile/host	pktmon.exe — Network configuration and diagnostics
+pktmon-filter	profile/host	pktmon.exe — Network configuration and diagnostics
+pktmon-hex2pkt	profile/host	pktmon.exe — Network configuration and diagnostics
+pktmon-list	profile/host	pktmon.exe — Network configuration and diagnostics
+pktmon-reset	profile/host	pktmon.exe — Network configuration and diagnostics
+pktmon-start	profile/host	pktmon.exe — Network configuration and diagnostics
+pktmon-status	profile/host	pktmon.exe — Network configuration and diagnostics
+pktmon-unload	profile/host	pktmon.exe — Network configuration and diagnostics
+pktmon	profile/host	pktmon.exe — Network configuration and diagnostics
+pnpunattend	profile/host	pnpunattend.exe — System configuration, devices and maintenance
+pnputil	profile/host	pnputil.exe — System configuration, devices and maintenance
+popd	profile/host	cmd.exe — Command Prompt
+powershell	profile/host	Windows PowerShell engine
+powershell_ise	profile/host	Windows PowerShell ISE
+print-command-reference	index or syntax reference	No independent process
+print	profile/host	print.exe — Files, archives and printing
+prncnfg	profile/host	cscript.exe — console script host
+prndrvr	profile/host	cscript.exe — console script host
+prnjobs	profile/host	cscript.exe — console script host
+prnmngr	profile/host	cscript.exe — console script host
+prnport	profile/host	cscript.exe — console script host
+prnqctl	profile/host	cscript.exe — console script host
+prompt	profile/host	cmd.exe — Command Prompt
+pubprn	profile/host	cscript.exe — console script host
+pushd	profile/host	cmd.exe — Command Prompt
+pushprinterconnections	profile/host	pushprinterconnections.exe — Files, archives and printing
+pwlauncher	profile/host	pwlauncher.exe — Optional, deployment and historical helpers
+qappsrv	profile/host	qappsrv.exe — Services, processes, scheduling and sessions
+qprocess	profile/host	qprocess.exe — Services, processes, scheduling and sessions
+query-process	profile/host	query.exe — Services, processes, scheduling and sessions
+query-session	profile/host	query.exe — Services, processes, scheduling and sessions
+query-termserver	profile/host	query.exe — Services, processes, scheduling and sessions
+query-user	profile/host	query.exe — Services, processes, scheduling and sessions
+query	profile/host	query.exe — Services, processes, scheduling and sessions
+quser	profile/host	quser.exe — Services, processes, scheduling and sessions
+qwinsta	profile/host	qwinsta.exe — Services, processes, scheduling and sessions
+rd	profile/host	cmd.exe — Command Prompt
+rdpsign	profile/host	rdpsign.exe — Services, processes, scheduling and sessions
+recover	profile/host	diskpart.exe — disk and volume management
+recover_1	profile/host	diskpart.exe — disk and volume management
+refsutil-compression	profile/host	refsutil.exe — Disks, volumes and recovery
+refsutil-dedup	profile/host	refsutil.exe — Disks, volumes and recovery
+refsutil-fixboot	profile/host	refsutil.exe — Disks, volumes and recovery
+refsutil-iometrics	profile/host	refsutil.exe — Disks, volumes and recovery
+refsutil-leak	profile/host	refsutil.exe — Disks, volumes and recovery
+refsutil-salvage	profile/host	refsutil.exe — Disks, volumes and recovery
+refsutil-streamsnapshot	profile/host	refsutil.exe — Disks, volumes and recovery
+refsutil-triage	profile/host	refsutil.exe — Disks, volumes and recovery
+refsutil	profile/host	refsutil.exe — Disks, volumes and recovery
+reg-add	profile/host	Registry CLI (reg.exe)
+reg-compare	profile/host	Registry CLI (reg.exe)
+reg-copy	profile/host	Registry CLI (reg.exe)
+reg-delete	profile/host	Registry CLI (reg.exe)
+reg-export	profile/host	Registry CLI (reg.exe)
+reg-import	profile/host	Registry CLI (reg.exe)
+reg-load	profile/host	Registry CLI (reg.exe)
+reg-query	profile/host	Registry CLI (reg.exe)
+reg-restore	profile/host	Registry CLI (reg.exe)
+reg-save	profile/host	Registry CLI (reg.exe)
+reg-unload	profile/host	Registry CLI (reg.exe)
+reg	profile/host	Registry CLI (reg.exe)
+regini	profile/host	regini.exe — Identity, policy, domain and security management
+regsvr32	profile/host	regsvr32.exe — Identity, policy, domain and security management
+relog	profile/host	relog.exe — System configuration, devices and maintenance
+rem	profile/host	diskpart.exe — disk and volume management
+remote-desktop-services-terminal-services-command-reference	index or syntax reference	No independent process
+remove	profile/host	diskpart.exe — disk and volume management
+ren	profile/host	cmd.exe — Command Prompt
+rename	profile/host	cmd.exe — Command Prompt
+repair-bde	profile/host	repair-bde.exe — Disks, volumes and recovery
+repair	profile/host	diskpart.exe — disk and volume management
+replace	profile/host	replace.exe — Files, archives and printing
+rescan	profile/host	diskpart.exe — disk and volume management
+reset-session	profile/host	diskshadow.exe — Disks, volumes and recovery
+reset	profile/host	diskshadow.exe — Disks, volumes and recovery
+retain	profile/host	diskpart.exe — disk and volume management
+revert	profile/host	diskshadow.exe — Disks, volumes and recovery
+rexec	profile/host	rexec.exe — Optional, deployment and historical helpers
+risetup	profile/host	risetup.exe — Optional, deployment and historical helpers
+rmdir	profile/host	cmd.exe — Command Prompt
+robocopy	profile/host	robocopy.exe — Files, archives and printing
+route_ws2008	profile/host	route.exe — Network configuration and diagnostics
+rpcinfo	profile/host	rpcinfo.exe — Network configuration and diagnostics
+rpcping	profile/host	rpcping.exe — Network configuration and diagnostics
+rsh	profile/host	rsh.exe — Optional, deployment and historical helpers
+rundll32-printui	profile/host	rundll32.exe — Identity, policy, domain and security management
+rundll32	profile/host	rundll32.exe — Identity, policy, domain and security management
+rwinsta	profile/host	rwinsta.exe — Services, processes, scheduling and sessions
+san	profile/host	diskpart.exe — disk and volume management
+sc-config	profile/host	sc.exe — service query
+sc-create	profile/host	sc.exe — service query
+sc-delete	profile/host	sc.exe — service query
+sc-query	profile/host	sc.exe — service query
+schtasks-change	profile/host	schtasks.exe — Services, processes, scheduling and sessions
+schtasks-create	profile/host	schtasks.exe — Services, processes, scheduling and sessions
+schtasks-delete	profile/host	schtasks.exe — Services, processes, scheduling and sessions
+schtasks-end	profile/host	schtasks.exe — Services, processes, scheduling and sessions
+schtasks-query	profile/host	schtasks.exe — Services, processes, scheduling and sessions
+schtasks-run	profile/host	schtasks.exe — Services, processes, scheduling and sessions
+schtasks	profile/host	schtasks.exe — Services, processes, scheduling and sessions
+scwcmd-analyze	profile/host	scwcmd.exe — Optional, deployment and historical helpers
+scwcmd-configure	profile/host	scwcmd.exe — Optional, deployment and historical helpers
+scwcmd-register	profile/host	scwcmd.exe — Optional, deployment and historical helpers
+scwcmd-rollback	profile/host	scwcmd.exe — Optional, deployment and historical helpers
+scwcmd-transform	profile/host	scwcmd.exe — Optional, deployment and historical helpers
+scwcmd-view	profile/host	scwcmd.exe — Optional, deployment and historical helpers
+scwcmd	profile/host	scwcmd.exe — Optional, deployment and historical helpers
+secedit-analyze	profile/host	secedit.exe — Identity, policy, domain and security management
+secedit-configure	profile/host	secedit.exe — Identity, policy, domain and security management
+secedit-export	profile/host	secedit.exe — Identity, policy, domain and security management
+secedit-generaterollback	profile/host	secedit.exe — Identity, policy, domain and security management
+secedit-import	profile/host	secedit.exe — Identity, policy, domain and security management
+secedit-validate	profile/host	secedit.exe — Identity, policy, domain and security management
+secedit	profile/host	secedit.exe — Identity, policy, domain and security management
+select-disk	profile/host	diskpart.exe — disk and volume management
+select-partition	profile/host	diskpart.exe — disk and volume management
+select-vdisk	profile/host	diskpart.exe — disk and volume management
+select-volume	profile/host	diskpart.exe — disk and volume management
+select	profile/host	diskpart.exe — disk and volume management
+serverceipoptin	profile/host	ServerCEIPOptin.exe — Optional, deployment and historical helpers
+servermanagercmd	profile/host	ServerManagerCmd.exe — System configuration, devices and maintenance
+serverweroptin	profile/host	ServerWerOptin.exe — Optional, deployment and historical helpers
+services-for-network-file-system-command-reference	index or syntax reference	No independent process
+set-context	profile/host	diskshadow.exe — Disks, volumes and recovery
+set-id	profile/host	diskpart.exe — disk and volume management
+set-metadata	profile/host	diskshadow.exe — Disks, volumes and recovery
+set-option	profile/host	diskshadow.exe — Disks, volumes and recovery
+set-verbose	profile/host	diskshadow.exe — Disks, volumes and recovery
+set	profile/host	diskshadow.exe — Disks, volumes and recovery
+set_1	profile/host	cmd.exe — Command Prompt
+setlocal	profile/host	cmd.exe — Command Prompt
+setspn	profile/host	setspn.exe — Identity, policy, domain and security management
+setx	profile/host	setx.exe — System configuration, devices and maintenance
+sfc	profile/host	sfc.exe — System configuration, devices and maintenance
+shadow	profile/host	shadow.exe — Optional, deployment and historical helpers
+shift	profile/host	cmd.exe — Command Prompt
+showmount	profile/host	showmount.exe — Network configuration and diagnostics
+shrink	profile/host	diskpart.exe — disk and volume management
+shutdown	profile/host	shutdown.exe — Services, processes, scheduling and sessions
+simulate-restore	profile/host	diskshadow.exe — Disks, volumes and recovery
+sort	profile/host	sort.exe — Files, archives and printing
+start	profile/host	cmd.exe — Command Prompt
+subst	profile/host	subst.exe — Disks, volumes and recovery
+sxstrace	profile/host	sxstrace.exe — System configuration, devices and maintenance
+sysmon	profile/host	System Monitor event collection
+sysocmgr	profile/host	sysocmgr.exe — System configuration, devices and maintenance
+systeminfo	profile/host	systeminfo.exe — System configuration, devices and maintenance
+takeown	profile/host	takeown.exe — Files, archives and printing
+tapicfg-install	profile/host	tapicfg.exe — Optional, deployment and historical helpers
+tapicfg-makedefault	profile/host	tapicfg.exe — Optional, deployment and historical helpers
+tapicfg-publishscp	profile/host	tapicfg.exe — Optional, deployment and historical helpers
+tapicfg-remove	profile/host	tapicfg.exe — Optional, deployment and historical helpers
+tapicfg-removescp	profile/host	tapicfg.exe — Optional, deployment and historical helpers
+tapicfg-show	profile/host	tapicfg.exe — Optional, deployment and historical helpers
+tapicfg	profile/host	tapicfg.exe — Optional, deployment and historical helpers
+taskkill	profile/host	taskkill.exe — Services, processes, scheduling and sessions
+tasklist	profile/host	tasklist.exe — Services, processes, scheduling and sessions
+tcmsetup	profile/host	tcmsetup.exe — Optional, deployment and historical helpers
+telnet-close	profile/host	telnet.exe — Network configuration and diagnostics
+telnet-display	profile/host	telnet.exe — Network configuration and diagnostics
+telnet-open	profile/host	telnet.exe — Network configuration and diagnostics
+telnet-quit	profile/host	telnet.exe — Network configuration and diagnostics
+telnet-send	profile/host	telnet.exe — Network configuration and diagnostics
+telnet-set	profile/host	telnet.exe — Network configuration and diagnostics
+telnet-status	profile/host	telnet.exe — Network configuration and diagnostics
+telnet-unset	profile/host	telnet.exe — Network configuration and diagnostics
+telnet	profile/host	telnet.exe — Network configuration and diagnostics
+tftp	profile/host	tftp.exe — Network configuration and diagnostics
+time	profile/host	cmd.exe — Command Prompt
+timeout	profile/host	timeout.exe — System configuration, devices and maintenance
+title	profile/host	cmd.exe — Command Prompt
+tlntadmn	profile/host	tlntadmn.exe — Optional, deployment and historical helpers
+tpmtool	profile/host	tpmtool.exe — Identity, policy, domain and security management
+tpmvscmgr	profile/host	tpmvscmgr.exe — Identity, policy, domain and security management
+tracerpt	profile/host	tracerpt.exe — System configuration, devices and maintenance
+tracert	profile/host	tracert.exe — Network configuration and diagnostics
+tree	profile/host	tree.com — Files, archives and printing
+tscon	profile/host	tscon.exe — Services, processes, scheduling and sessions
+tsdiscon	profile/host	tsdiscon.exe — Services, processes, scheduling and sessions
+tsecimp	profile/host	tsecimp.exe — Services, processes, scheduling and sessions
+tskill	profile/host	tskill.exe — Services, processes, scheduling and sessions
+tsprof	profile/host	tsprof.exe — Services, processes, scheduling and sessions
+type	profile/host	cmd.exe — Command Prompt
+typeperf	profile/host	typeperf.exe — System configuration, devices and maintenance
+tzutil	profile/host	tzutil.exe — System configuration, devices and maintenance
+unexpose	profile/host	diskshadow.exe — Disks, volumes and recovery
+uniqueid	profile/host	diskpart.exe — disk and volume management
+unlodctr	profile/host	unlodctr.exe — System configuration, devices and maintenance
+ver	profile/host	cmd.exe — Command Prompt
+verifier	profile/host	Driver Verifier configuration viewer (verifier.exe)
+verify	profile/host	cmd.exe — Command Prompt
+vol	profile/host	cmd.exe — Command Prompt
+vssadmin-delete-shadows	profile/host	vssadmin.exe — Disks, volumes and recovery
+vssadmin-list-providers	profile/host	vssadmin.exe — Disks, volumes and recovery
+vssadmin-list-shadows	profile/host	vssadmin.exe — Disks, volumes and recovery
+vssadmin-list-shadowstorage	profile/host	vssadmin.exe — Disks, volumes and recovery
+vssadmin-list-volumes	profile/host	vssadmin.exe — Disks, volumes and recovery
+vssadmin-list-writers	profile/host	vssadmin.exe — Disks, volumes and recovery
+vssadmin-resize-shadowstorage	profile/host	vssadmin.exe — Disks, volumes and recovery
+vssadmin	profile/host	vssadmin.exe — Disks, volumes and recovery
+waitfor	profile/host	waitfor.exe — Services, processes, scheduling and sessions
+wbadmin-delete-catalog	profile/host	wbadmin.exe — Disks, volumes and recovery
+wbadmin-delete-systemstatebackup	profile/host	wbadmin.exe — Disks, volumes and recovery
+wbadmin-disable-backup	profile/host	wbadmin.exe — Disks, volumes and recovery
+wbadmin-enable-backup	profile/host	wbadmin.exe — Disks, volumes and recovery
+wbadmin-get-disks	profile/host	wbadmin.exe — Disks, volumes and recovery
+wbadmin-get-items	profile/host	wbadmin.exe — Disks, volumes and recovery
+wbadmin-get-status	profile/host	wbadmin.exe — Disks, volumes and recovery
+wbadmin-get-versions	profile/host	wbadmin.exe — Disks, volumes and recovery
+wbadmin-restore-catalog	profile/host	wbadmin.exe — Disks, volumes and recovery
+wbadmin-start-backup	profile/host	wbadmin.exe — Disks, volumes and recovery
+wbadmin-start-recovery	profile/host	wbadmin.exe — Disks, volumes and recovery
+wbadmin-start-sysrecovery	profile/host	wbadmin.exe — Disks, volumes and recovery
+wbadmin-start-systemstatebackup	profile/host	wbadmin.exe — Disks, volumes and recovery
+wbadmin-start-systemstaterecovery	profile/host	wbadmin.exe — Disks, volumes and recovery
+wbadmin-stop-job	profile/host	wbadmin.exe — Disks, volumes and recovery
+wbadmin	profile/host	wbadmin.exe — Disks, volumes and recovery
+wdsutil-add-alldriverpackages	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-add-device	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-add-drivergroup	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-add-drivergroupfilter	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-add-drivergrouppackage	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-add-drivergrouppackages	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-add-driverpackage	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-add-image	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-add-imagedriverpackage	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-add-imagedriverpackages	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-add-imagegroup	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-add	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-approve-autoadddevices	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-convert-riprepimage	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-copy-drivergroup	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-copy-image	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-copy	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-delete-autoadddevices	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-disable-server	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-disable-transportserver	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-disable	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-disconnect-client	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-enable-server	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-enable-transportserver	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-enable	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-export-image	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-get-alldevices	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-get-alldrivergroups	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-get-alldriverpackages	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-get-allimagegroups	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-get-allimages	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-get-allmulticasttransmissions	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-get-allnamespaces	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-get-allservers	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-get-autoadddevices	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-get-device	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-get-drivergroup	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-get-driverpackage	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-get-driverpackagefile	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-get-image	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-get-imagefile	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-get-imagegroup	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-get-multicasttransmission	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-get-namespace	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-get-server	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-get-transportserver	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-get	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-initialize-server	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-new-captureimage	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-new-discoverimage	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-new-multicasttransmission	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-new-namespace	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-new	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-progress	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-reject-autoadddevices	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-remove-drivergroup	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-remove-drivergroupfilter	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-remove-drivergrouppackage	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-remove-drivergrouppackages	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-remove-driverpackage	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-remove-driverpackages	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-remove-image	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-remove-imagegroup	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-remove-multicasttransmission	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-remove-namespace	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-remove	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-replace-image	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-set-device	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-set-drivergroup	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-set-drivergroupfilter	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-set-driverpackage	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-set-image	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-set-imagegroup	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-set-server	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-set-transportserver	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-set	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-start-multicasttransmission	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-start-namespace	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-start-server	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-start-transportserver	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-stop-server	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-stop-transportserver	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-uninitialize-server	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-update-serverfiles	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil-verbose	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wdsutil	profile/host	wdsutil.exe — Identity, policy, domain and security management
+wecutil	profile/host	wecutil.exe — System configuration, devices and maintenance
+wevtutil	profile/host	wevtutil.exe — System configuration, devices and maintenance
+where	profile/host	where.exe — Files, archives and printing
+whoami	profile/host	whoami.exe — Identity, policy, domain and security management
+windows-commands	index or syntax reference	No independent process
+windows-server-backup-command-reference	index or syntax reference	No independent process
+winnt	profile/host	winnt.exe — Optional, deployment and historical helpers
+winnt32	profile/host	winnt32.exe — Optional, deployment and historical helpers
+winrs	existing remote profile	Windows Remote Shell / WinRS
+winsat-mem	profile/host	winsat.exe — System configuration, devices and maintenance
+winsat-mfmedia	profile/host	winsat.exe — System configuration, devices and maintenance
+wmic	profile/host	wmic.exe — Identity, policy, domain and security management
+writer	profile/host	diskshadow.exe — Disks, volumes and recovery
+wscript	profile/host	wscript.exe — graphical script host
+xcopy	profile/host	xcopy.exe — Files, archives and printing

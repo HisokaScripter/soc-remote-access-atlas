@@ -1,7 +1,16 @@
 (function () {
   "use strict";
   const root = document.getElementById("soc-remote-atlas");
-  const data = ATLAS_PROFILES;
+  const data = ATLAS_PROFILES.concat(ATLAS_MANAGEMENT.map((m,i)=>{
+    const parent=m.parent===undefined?(m.platform==="Windows"?"cmd.exe":"bash"):m.parent;
+    const toolTag=m.exe.toLowerCase().replace(/\.(exe|com|app)$/,"").replace(/[^a-z0-9]+/g,"-").slice(0,13).replace(/^-+|-+$/g,"")||"mgmt";
+    const fixture=toolTag+"-"+String(i+1).padStart(4,"0")+".example";
+    const host={name:fixture,ip:"198.51.100."+(1+(i%253))};
+    const nodes=parent?[{d:0,exe:parent,cmd:parent,role:parent==="services.exe"?"Windows Service Control Manager in this example. The service can have started earlier.":"One possible local launcher. The actual parent depends on how the tool was opened."}]:[];
+    nodes.push({d:nodes.length?1:0,exe:m.treeImage||m.exe,cmd:m.cmd,role:m.role});
+    const probe=m.mode==="probe",conditional=m.mode==="client",imageOnly=(!m.mode||m.mode==="local")&&/…$/.test(m.cmd);
+    return {name:m.name,section:m.section,group:m.group,platform:m.platform,availability:m.availability,mode:m.mode||"local",client:[m.exe],endpoint:[m.treeImage||m.exe],clients:{[m.exe]:m.cmd},relay:"",hosts:{client:host,endpoint:host,relay:{name:"unspecified",ip:""}},flows:[],trees:[{label:parent?"Example launch on the observed device":"Observed image · parent unspecified",nodes}],note:m.note||m.role,pivot:m.pivot,sources:m.sources,aliases:m.aliases||[],mgmt:m,network:m.network||(imageOnly?"Arguments are omitted in this process excerpt. Check socket, service or audit records before attributing a network connection.":conditional?"Network activity depends on the selected target and configuration. No peer is inferred from this image.":"No network connection is required by the illustrated operation."),probe,imageOnly};
+  }));
   const by = k => root.querySelector('[data-id="'+k+'"]');
   const el = (tag, cls, value) => { const n=document.createElement(tag); if(cls)n.className=cls; if(value!=null)n.textContent=value; return n; };
   const roleNames={client:"Operator device",relay:"Gateway / relay",endpoint:"Managed endpoint"};
@@ -12,6 +21,16 @@
   const slug=n=>normalize(n).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
   const slugs=data.map(p=>slug(p.name));
   const groups=[...new Set(data.map(p=>p.section))];
+  const canonical={"mmc-exe":"Microsoft Management Console (mmc.exe)","reg-exe":"Registry CLI (reg.exe)"};
+  const comparisons=[
+    ["Microsoft Management Console (mmc.exe)","Services console (services.msc)","Computer Management (compmgmt.msc)","Device Manager (devmgmt.msc)"],
+    ["Registry CLI (reg.exe)","Remote Registry"],
+    ["Services console (services.msc)","Service Control Manager / sc","PsExec / PSEXESVC"],
+    ["WinRM command-line client","Windows Remote Shell / WinRS","PowerShell remoting over WinRM","CIM inventory over WS-Man","WMI inventory over DCOM"],
+    ["Event Viewer console (eventvwr.msc)","Event Viewer / Windows Event Utility"],
+    ["Remote Desktop Connection / RDP","Remote Desktop via RD Gateway"]
+  ];
+  const stat=(k,v)=>{const t=by(k);if(t)t.textContent=v};stat("profile-count",data.length.toLocaleString("en-US"));stat("collection-count",groups.length);stat("footer-count",data.length.toLocaleString("en-US"));
   let view="atlas";
   for(const g of groups){const o=el("option",null,g);o.value=g;collection.append(o)}
   let current=0, lastNode=null;
@@ -27,16 +46,23 @@
   if(tip){tip.hidden=true;tip.setAttribute("aria-hidden","true");root.append(tip);window.addEventListener("scroll",hideTip,{passive:true});window.addEventListener("resize",hideTip);document.addEventListener("keydown",e=>{if(e.key==="Escape")hideTip()})}
   function announce(msg){by("announce").textContent=msg}
   function normalize(s){return (s||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"")}
-  const index=data.map(p=>normalize([p.name,p.section,p.group,p.platform,p.availability,p.relay,p.note,p.pivot,p.client.join(" "),p.endpoint.join(" "),...p.flows.map(f=>f.proto+" "+f.port+" "+f.detail),...p.trees.flatMap(t=>t.nodes.map(n=>n.exe+" "+n.cmd)),...Object.values(p.clients)].join(" ")));
+  const index=data.map(p=>normalize([p.name,p.section,p.group,p.platform,p.availability,p.relay,p.note,p.pivot,p.network||"",(p.aliases||[]).join(" "),p.client.join(" "),p.endpoint.join(" "),...p.flows.map(f=>f.proto+" "+f.port+" "+f.detail),...p.trees.flatMap(t=>t.nodes.map(n=>n.exe+" "+n.cmd)),...Object.values(p.clients)].join(" ")));
+  let limit=100;
   function filter(speak=true) {
     const terms=normalize(search.value.trim()).split(/\s+/).filter(Boolean);
     const matches=data.map((p,i)=>i).filter(i=>(!collection.value||data[i].section===collection.value)&&terms.every(t=>index[i].includes(t)));
+    if(terms.length){const needle=terms.join(" ");const priority=i=>{const p=data[i];if(Object.values(canonical).includes(p.name)&&p.mgmt.exe.toLowerCase()===needle)return 0;if(p.mgmt&&(p.mgmt.exe.toLowerCase()===needle||(p.aliases||[]).some(a=>normalize(a)===needle)))return 1;if(normalize(p.name).includes(needle))return 2;return 3};matches.sort((a,b)=>priority(a)-priority(b));}
+    if(matches.length&&(!matches.includes(current)||speak&&terms.length))current=matches[0];
     selector.replaceChildren();
     library.replaceChildren();
-    let groups=new Map;
-    for(const i of matches){let p=data[i],g=groups.get(p.section);if(!g){g=el("optgroup");g.label=p.section;groups.set(p.section,g);selector.append(g);library.append(el("div","lib-group",p.section))}let o=el("option",null,p.name);o.value=i;g.append(o);
-      const b=el("button","entry");b.type="button";b.dataset.profile=slugs[i];b.append(el("span","entry-num",String(i+1).padStart(2,"0")),el("span",null,p.name));b.addEventListener("click",()=>choose(i));library.append(b);
+    const optgroups=new Map,librarygroups=new Map,opts=document.createDocumentFragment(),lib=document.createDocumentFragment();
+    for(const [j,i] of matches.entries()){let p=data[i],g=optgroups.get(p.section);if(!g){g=el("optgroup");g.label=p.section;optgroups.set(p.section,g);opts.append(g)}let o=el("option",null,p.name);o.value=i;g.append(o);
+      if(j>=limit&&i!==current)continue;
+      let lg=librarygroups.get(p.section);if(!lg){lg=el("div");lg.append(el("div","lib-group",p.section));librarygroups.set(p.section,lg);lib.append(lg)}
+      const b=el("button","entry");b.type="button";b.dataset.profile=slugs[i];b.append(el("span","entry-num",String(i+1).padStart(2,"0")),el("span",null,p.name));b.addEventListener("click",()=>choose(i));lg.append(b);
     }
+    selector.append(opts);library.append(lib);
+    if(matches.length>limit){const b=el("button","entry library-more","Show next "+Math.min(100,matches.length-limit)+" profiles");b.type="button";b.addEventListener("click",()=>{const t=library.scrollTop;limit+=100;filter(false);library.scrollTop=t});library.append(b)}
     selector.disabled=!matches.length;record.hidden=!matches.length;by("empty").hidden=!!matches.length;
     by("total").textContent=matches.length+" / "+data.length;
     if(!matches.length){if(speak)announce("No matching profile.");return}
@@ -96,6 +122,12 @@
   }
   function drawRoute(p){
     const r=by("route");r.replaceChildren();
+    if(p.mgmt){
+      r.className="ra-route local-route";let h=p.hosts.endpoint;const d=el("div","ra-device"),o=el("div","ra-object");o.append(deviceIcon("client"),el("span","ra-overline","Observed device"));d.append(o,el("strong","ra-host",h.name),el("code","ra-ip",h.ip));
+      const a=el("div","local-object");a.append(el("span","ra-overline","Tool / entry point"),el("strong",null,p.mgmt.exe),el("span",null,p.mgmt.aliases?.filter(x=>/\.(msc|cpl|vbs)$/i.test(x)).slice(0,2).join(" · ")||p.platform));r.append(d,a);
+      if(p.probe){const dns=p.mgmt.probe==="dns",n=el("div","ra-device"),obj=el("div","ra-object");obj.append(deviceIcon("endpoint"),el("span","ra-overline","Diagnostic destination"));n.append(obj,el("strong","ra-host",dns?"dns-53.example":"probe-40.example"),el("code","ra-ip",dns?"192.0.2.53":"192.0.2.40"),el("span","ra-sub",dns?"DNS resolver":"ICMP test host"));const arrow=el("span","probe-arrow","→");arrow.setAttribute("aria-label","Probe sent to");r.append(arrow,n)}
+      by("pathcaption").textContent=p.mode==="client"?"Client-side view. The remote peer and service depend on the management configuration.":p.probe?"The network probe is separate from remote administration. Addresses are fictional.":"Single-device example. The address identifies the host. It is not evidence of network traffic.";return;
+    }
     const hasrelay=p.flows.some(f=>f.from==="relay"||f.to==="relay");
     r.className="ra-route"+(hasrelay?" with-relay":" direct");
     r.append(device(p,"client"));
@@ -118,15 +150,18 @@
   }
   function drawSources(p){
     const s=by("sources");s.replaceChildren(el("h3",null,"Operator-side command lines"));
+    if(p.mgmt)s.firstElementChild.textContent="Example on the observed device";
     const list=el("ul","ra-client-list");
     for(let name of p.client){let li=el("li");li.append(el("strong",null,name),el("code",null,cliText(p,name)));list.append(li)}
     s.append(list,el("h3",null,"Endpoint images and service names"),el("p",null,p.endpoint.join(" · ")),el("h3",null,"Profile references"));
+    if(p.mgmt&&p.aliases.length){const h=el("h3",null,"Related names, commands or documents"),v=el("p",null,p.aliases.join(" · "));s.insertBefore(h,s.lastElementChild);s.insertBefore(v,s.lastElementChild)}
     const refs=el("ul","ra-references");
     p.sources.forEach(v=>{const li=el("li"),a=el("a",null,v.title);a.href=v.url;a.target="_blank";a.rel="noopener noreferrer";li.append(a);refs.append(li)});
     s.append(refs);
   }
   function drawFlows(p){
     const wrap=by("flows");wrap.replaceChildren();
+    if(p.mgmt){wrap.append(el("p","context-text",p.network));if(p.probe){const target=p.mgmt.probe==="dns"?"192.0.2.53:53":"192.0.2.40";wrap.append(el("code","ra-tuple",p.hosts.endpoint.ip+(p.mgmt.probe==="dns"?":53001":"")+" → "+target+" · "+(p.mgmt.probe==="dns"?"UDP / DNS":"IPv4 / ICMP")))}return}
     p.flows.forEach((f,j)=>{
       let a=p.hosts[f.from],b=p.hosts[f.to],row=el("div","ra-flow"),detail=el("div","ra-flow-detail");
       detail.append(el("div","ra-flow-label",roleNames[f.from]+" → "+roleNames[f.to]+"  ·  "+f.proto),
@@ -136,18 +171,27 @@
   }
   function render(){
     let p=data[current];lastNode=null;hideTip();by("section").textContent=p.section+"  /  "+p.group;
-    if(view==="atlas")document.title=p.name+" · Remote access atlas";
+    if(view==="atlas")document.title=p.name+" · Management and remote access atlas";
     by("copy-fallback").hidden=true;by("share").lastChild.textContent="Copy link";
     for(const b of library.querySelectorAll("[data-profile]")){if(b.dataset.profile===slugs[current])b.setAttribute("aria-current","true");else b.removeAttribute("aria-current")}
     by("name").textContent=p.name;by("availability").textContent=p.platform+"  ·  "+p.availability;
     const hasrelay=p.flows.some(f=>f.from==="relay"||f.to==="relay");
     by("topology").textContent=hasrelay?(p.flows.some(f=>f.to==="endpoint"&&f.from==="relay")?"Gateway to endpoint":"Relayed example"):p.mode==="peer"?"Peer connection":"Direct connection";
+    if(p.mgmt)by("topology").textContent=p.mode==="client"?"Configuration dependent":p.probe?"Network diagnostic":p.imageOnly?"Image observed":"Local operation";
+    document.getElementById("map-title").textContent=p.mgmt?"Execution context":"Connection path";
+    document.querySelector(".map-eyebrow").textContent=p.mgmt?"FIG. 01  /  CONTEXT":"FIG. 01  /  NETWORK";
+    document.getElementById("tree-title").textContent=p.mgmt?"Local process tree":"Endpoint process tree";
+    by("tree-hint").textContent=p.mgmt?"Hover, focus or tap an entry for its command line. Indentation shows one possible local launch. Scripts and wrappers can appear under an interpreter, and several tools can share one process image.":"Hover, focus or tap a process to inspect its command line. Indentation shows its local parent.";
+    document.getElementById("net-title").textContent=p.mgmt?"Network interpretation":"Network observations";
+    by("net-badge").textContent=p.mgmt?(p.probe?"Synthetic probe":"Evidence boundary"):"Synthetic events";
     by("targethost").textContent=p.hosts.endpoint.name;drawRoute(p);drawFlows(p);
     let wrap=by("trees"),buttons=[];wrap.replaceChildren();p.trees.forEach(t=>treeBranch(p,t,wrap,buttons));
     let pref=buttons.find(({n})=>p.endpoint.some(e=>e.toLowerCase()===n.exe.toLowerCase())&&!["svchost.exe","services.exe","systemd","system","launchd","sshd"].includes(n.exe.toLowerCase()));
     if(!pref)pref=buttons.find(({n})=>n.d===1)||buttons[0];
     if(pref)inspect(pref.n.exe,pref.n.cmd,pref.n.role,"Endpoint process",p.hosts.endpoint.name,pref.b);
     by("note").textContent=p.note;by("pivot").textContent=p.pivot;drawSources(p);
+    const related=by("related"), peers=[...new Set(comparisons.filter(g=>g.includes(p.name)).flat())].filter(n=>n!==p.name);
+    related.hidden=!peers.length;related.replaceChildren();if(peers.length){related.append(el("strong",null,"Compare with"));for(const n of peers){const link=el("a",null,n);link.href="#profile="+slug(n);related.append(link)}}
   }
   function asHash(){return "#profile="+slugs[current]}
   function urlUpdate(replace=false){if(view==="atlas"&&!record.hidden&&location.hash!==asHash())history[replace?"replaceState":"pushState"](null,"",asHash())}
@@ -155,23 +199,23 @@
   function display(next){
     view=next;
     for(const key of ["atlas","practice","guide"]){by(key+"-view").hidden=key!==view;const a=root.querySelector('[data-tab="'+key+'"]');if(key===view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")}
-    document.title=view==="atlas"?data[current].name+" · Remote access atlas":(view==="guide"?"Reading guide":"Practice")+" · Remote access atlas";
+    document.title=view==="atlas"?data[current].name+" · Management and remote access atlas":(view==="guide"?"Reading guide":"Practice")+" · Management and remote access atlas";
   }
   function route(){
     const h=location.hash.slice(1);
     if(h==="practice"||h==="guide"){display(h);return}
     if(h.startsWith("profile=")){
-      const i=slugs.indexOf(h.slice(8));
+      const key=h.slice(8),i=canonical[key]?data.findIndex(p=>p.name===canonical[key]):slugs.indexOf(key);
       if(i>=0){current=i;search.value="";collection.value=""}
     }
     display("atlas");filter(false);
-    if(h.startsWith("profile=")&&slugs.includes(h.slice(8))) requestAnimationFrame(()=>{
+    if(h.startsWith("profile=")&&(slugs.includes(h.slice(8))||canonical[h.slice(8)])) requestAnimationFrame(()=>{
       const chosen=library.querySelector('[aria-current="true"]');
       if(chosen&&library.clientHeight>0){const dy=chosen.getBoundingClientRect().top-library.getBoundingClientRect().top;if(dy<0||dy>library.clientHeight-chosen.offsetHeight)library.scrollTop+=dy-library.clientHeight/3}
     });
   }
-  search.addEventListener("input",()=>{filter();urlUpdate(true)});
-  collection.addEventListener("change",()=>{filter();urlUpdate(true)});
+  search.addEventListener("input",()=>{limit=100;filter();urlUpdate(true)});
+  collection.addEventListener("change",()=>{limit=100;filter();urlUpdate(true)});
   selector.addEventListener("change",()=>choose(Number(selector.value)));
   by("reset").addEventListener("click",()=>{search.value="";collection.value="";filter();urlUpdate(true);search.focus()});
   document.querySelector(".skip").addEventListener("click",event=>{event.preventDefault();const target=view==="atlas"?(record.hidden?search:by("name")):by(view+"-view").querySelector("h2");if(!target.hasAttribute("tabindex"))target.setAttribute("tabindex","-1");target.focus();target.scrollIntoView({block:"start"})});
@@ -186,6 +230,12 @@
     catch{by("copy-fallback").hidden=false;const field=document.getElementById("share-url");field.value=txt;field.focus();field.select();announce("Select and copy the profile link.")}
   });
   window.addEventListener("hashchange",route);
+  root.addEventListener("click",e=>{
+    const link=e.target.closest(".quick-picks a, .related-profiles a, .case-card a, .study-links a");
+    if(!link||!link.hash.startsWith("#profile=")||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();if(location.hash!==link.hash)history.pushState(null,"",link.hash);route();
+    requestAnimationFrame(()=>{const h=by("name");h.focus({preventScroll:true});h.scrollIntoView({block:"start"})});
+  });
   for(const [i,node] of [...root.querySelectorAll(".case-grid details")].entries()){node.className="case-card";node.querySelector("summary").prepend(el("span","case-no","Case "+String(i+1).padStart(2,"0")))}
   filter(false);
   route();

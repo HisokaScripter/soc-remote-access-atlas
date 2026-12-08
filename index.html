@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102e36">
-  <meta name="description" content="Study remote access from both sides of a connection. Explore 85 illustrated SOC profiles with process trees, command lines, ports and evidence sources.">
+  <meta name="description" content="A SOC field guide to remote access and general system management. Search executable identities, consoles, process trees and network evidence on Windows, Linux, macOS and managed infrastructure.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Remote access atlas · SOC fieldguide</title>
+  <title>Systems management and remote access atlas · SOC fieldguide</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/style.css">
   <script defer src="./assets/profiles.js"></script>
+  <script defer src="./assets/management.js"></script>
   <script defer src="./assets/app.js"></script>
 </head>
 <body>
@@ -22,9 +23,10 @@
   <noscript><p class="notice">Enable JavaScript to explore the profile catalog and diagrams.</p></noscript>
   <main>
     <div class="page-intro"><div><div class="eyebrow"><span class="pip"></span> ANALYST REFERENCE SERIES <span class="intro-divider">/</span> FIELD GUIDE 01</div>
-    <h1>Remote access atlas<span>.</span></h1>
-    <p>Trace remote access from the operator’s device to the process on the endpoint.</p></div>
-    <div class="cover-meta"><div><strong>85</strong><span>Profiles</span></div><div><strong>05</strong><span>Collections</span></div></div></div>
+    <h1>Systems management &amp; remote access atlas<span>.</span></h1>
+    <p>Identify an administrative tool, inspect its process tree and see when network evidence belongs in the picture.</p>
+    <p class="quick-picks">Start with <a href="#profile=mmc-exe">mmc.exe</a> · <a href="#profile=reg-exe">reg.exe</a> · <a href="#profile=psexec-psexesvc">PsExec</a></p></div>
+    <div class="cover-meta"><div><strong data-id="profile-count">…</strong><span>Profiles</span></div><div><strong data-id="collection-count">…</strong><span>Collections</span></div></div></div>
     <div class="shell" data-id="atlas-view">
       <aside class="library" aria-label="Profile library">
         <div class="library-head"><div class="eyebrow">01 &nbsp;/&nbsp; CATALOG</div><h2>Profile library</h2></div>
@@ -46,17 +48,29 @@
           <div data-id="route" class="ra-route"></div><p data-id="pathcaption" class="map-caption"></p>
         </section>
         <section class="panel tree-panel" aria-labelledby="tree-title"><div class="panel-header"><div><div class="eyebrow">FIG. 02 &nbsp;/&nbsp; ENDPOINT</div><h3 id="tree-title">Endpoint process tree</h3></div><code class="host-tag" data-id="targethost"></code></div>
-          <p class="hint">Hover, focus or tap a process to inspect its command line. Indentation shows its local parent.</p>
+          <p class="hint" data-id="tree-hint">Hover, focus or tap a process to inspect its command line. Indentation shows its local parent.</p>
           <div class="tree-grid"><div data-id="trees" class="ra-trees"></div><div data-id="inspect" class="ra-inspect"></div></div>
         </section>
-        <section class="panel" aria-labelledby="net-title"><div class="panel-header"><div><div class="eyebrow">FIG. 03 &nbsp;/&nbsp; TRAFFIC</div><h3 id="net-title">Network observations</h3></div><span class="small-badge">Synthetic events</span></div><div data-id="flows" class="ra-flows"></div></section>
+        <section class="panel" aria-labelledby="net-title"><div class="panel-header"><div><div class="eyebrow">FIG. 03 &nbsp;/&nbsp; TRAFFIC</div><h3 id="net-title">Network observations</h3></div><span class="small-badge" data-id="net-badge">Synthetic events</span></div><div data-id="flows" class="ra-flows"></div></section>
         <div class="ra-notes"><section><div class="eyebrow">INTERPRETATION</div><h3>What it tells you</h3><p data-id="note"></p></section><section><div class="eyebrow">INVESTIGATION</div><h3>What to check next</h3><p data-id="pivot"></p></section></div>
+        <nav class="related-profiles" data-id="related" aria-label="Compare related profiles" hidden></nav>
         <details class="reference" data-id="more"><summary>Client commands, service names and sources</summary><div data-id="sources"></div></details>
       </article></div>
     </div>
-    <section class="extra-view" data-id="practice-view" hidden><div class="eyebrow">STUDY MODE &nbsp;/&nbsp; SIX CASES</div><h2>Practice the investigation</h2><p>Read the evidence, decide what you would check next, then open the case to compare your reasoning.</p><div class="case-grid"><details><summary>A source runs PsExec64.exe. The target records a new service and a hostname lookup. Which three target images fit?</summary><p>services.exe → PSEXESVC.exe → hostname.exe is consistent with that activity. Match the new service, SMB source and child start time. The child depends on the requested action.</p></details><details><summary>Does wsmprovhost.exe on a server mean an operator launched powershell.exe on that server?</summary><p>A Windows PowerShell remoting session can run inside wsmprovhost.exe. Look at the WinRM and PowerShell logs, user and source. Do not require a powershell.exe child.</p></details><details><summary>A technician and a workstation both connect out on 5938. Which one controlled the other?</summary><p>Those sockets alone cannot tell you. TeamViewer can relay the session. Check the product history for partner ID, session role and timestamps, then verify the technician.</p></details><details><summary>A file arrives over TCP 22. Where is the user&#x27;s interactive shell?</summary><p>An SFTP subsystem can handle the transfer without an interactive shell. Check subsystem logs and file activity. Modern OpenSSH scp commonly uses SFTP as well.</p></details><details><summary>An RDP host sees the gateway IP. Where would you look for the actual operator?</summary><p>Join gateway authentication and connection records to the target&#x27;s logon and session interval. The peer IP recorded at the target can belong to the gateway.</p></details><details><summary>An RMM agent started six days ago and checked in again today. Was the desktop viewed today?</summary><p>The agent start and heartbeat establish availability. Look for a session start, the technician or tenant, and matching host or relay activity before attributing control.</p></details></div></section>
+    <section class="extra-view" data-id="practice-view" hidden><div class="eyebrow">STUDY MODE &nbsp;/&nbsp; TEN CASES</div><h2>Practice the investigation</h2><p>Read the evidence, decide what you would check next, then open the case to compare your reasoning.</p><div class="case-grid"><details><summary>A source runs PsExec64.exe. The target records a new service and a process that prints the computer name. Which three target images fit?</summary><p>services.exe → PSEXESVC.exe → hostname.exe is consistent with that activity. Match the new service, SMB source and child start time. The child depends on the requested action.</p></details><details><summary>Does wsmprovhost.exe on a server mean an operator launched powershell.exe on that server?</summary><p>A Windows PowerShell remoting session can run inside wsmprovhost.exe. Look at the WinRM and PowerShell logs, user and source. Do not require a powershell.exe child.</p></details><details><summary>A technician and a workstation both connect out on 5938. Which one controlled the other?</summary><p>Those sockets alone cannot tell you. TeamViewer can relay the session. Check the product history for partner ID, session role and timestamps, then verify the technician.</p></details><details><summary>A file arrives over TCP 22. Where is the user&#x27;s interactive shell?</summary><p>An SFTP subsystem can handle the transfer without an interactive shell. Check subsystem logs and file activity. Modern OpenSSH scp commonly uses SFTP as well.</p></details><details><summary>An RDP host sees the gateway IP. Where would you look for the actual operator?</summary><p>Join gateway authentication and connection records to the target&#x27;s logon and session interval. The peer IP recorded at the target can belong to the gateway.</p></details><details><summary>An RMM agent started six days ago and checked in again today. Was the desktop viewed today?</summary><p>The agent start and heartbeat establish availability. Look for a session start, the technician or tenant, and matching host or relay activity before attributing control.</p></details>
+<details><summary>EDR records mmc.exe with services.msc in its arguments. Which process should you search for, and does this show remote access?</summary><p>Search for <code>mmc.exe</code>. The <code>.msc</code> file tells you which console opened. Opening Services can be local. Look for the selected computer and matching service or network records before attributing activity to a remote host.</p><a href="#profile=mmc-exe">Inspect the MMC profile</a></details>
+<details><summary>Two analysts see reg.exe. One sees a local registry query, the other sees a query naming a second host. Which evidence separates the cases?</summary><p>In the command line, look for the computer name before the registry path. For the remote case, match the named host and time against authentication, service and network records on that host. A command line records a request and cannot establish that it succeeded.</p><a href="#profile=reg-exe">Inspect the local query</a> · <a href="#profile=remote-registry">Compare Remote Registry</a></details>
+<details><summary>A command prompt lists a directory. Why might the endpoint have no process start for dir.exe?</summary><p><code>dir</code> is built into <code>cmd.exe</code>. A one-shot launch can leave the command in the shell’s arguments. In an already open shell, typing <code>dir</code> can leave no new process creation at all.</p></details>
+<details><summary>A Windows workstation sends an ICMP echo request to another host. What does that tell you about remote access?</summary><p>The packet shows a reachability test. Check for an echo reply to establish that the peer answered. To attribute a remote shell or desktop, look separately for the session protocol and matching host evidence.</p></details></div></section>
     <section class="extra-view" data-id="guide-view" hidden><div class="eyebrow">REFERENCE &nbsp;/&nbsp; READING GUIDE</div><h2>Reading the evidence</h2><div class="guide-body">
+    <h3>Four comparisons to learn first</h3><ol class="study-links">
+      <li>Open <a href="#profile=reg-exe">a local registry read</a>, then <a href="#profile=remote-registry">Remote Registry</a>. Find the first piece of evidence that identifies a second device.</li>
+      <li>Compare <a href="#profile=winrm-command-line-client">WinRM identification</a> with <a href="#profile=powershell-remoting-over-winrm">PowerShell remoting</a>. Look for the extra server-side process associated with a PowerShell session.</li>
+      <li>Compare <a href="#profile=remote-desktop-connection-rdp">direct RDP</a> with <a href="#profile=remote-desktop-via-rd-gateway">RDP through a gateway</a>. Decide whose address the endpoint can see.</li>
+      <li>Compare <a href="#profile=openssh-interactive-shell">an interactive SSH shell</a> with <a href="#profile=sftp-clients-and-winscp">an SFTP file transfer</a>. Both can use TCP 22. Read the endpoint tree to tell the sessions apart.</li>
+    </ol><h3>How to interpret a profile</h3>
     <ul>
+      <li>Management profiles show the local process that ran. A console document, interpreted script or shell built-in may appear only in its host’s arguments. A management client can inspect a remote system, but its image name does not identify that system or its transport.</li>
       <li>A network arrow shows the device that opened the connection. On a relayed session, both devices may dial out. Each side can still send data once connected.</li>
       <li>Hosts ending in <code>.example</code>, IPs and source ports are fictional. Destination ports illustrate the named configuration. Gateways in a diagram can represent several service endpoints.</li>
       <li>Command lines and process titles are illustrative. A bare image omits optional arguments. An ellipsis marks an excerpt. A tree can include a service that started at boot or a helper present only on certain builds.</li>
@@ -66,7 +80,7 @@
     <p class="text-small"><a href="https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon" target="_blank" rel="noopener noreferrer">Microsoft Sysmon events</a> · <a href="https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4688" target="_blank" rel="noopener noreferrer">Windows 4688</a> · <a href="https://attack.mitre.org/techniques/T1219/002/" target="_blank" rel="noopener noreferrer">MITRE remote desktop software</a> · <a href="https://www.cisa.gov/sites/default/files/2023-06/guide_to_securing_remote_access_software.pdf" target="_blank" rel="noopener noreferrer">CISA remote access guidance</a></p>
   </div></section>
   </main>
-  <footer><span>SOC fieldguide <b>/</b> Remote access atlas</span><span>Training data · 85 representative profiles</span></footer>
+  <footer><span>SOC fieldguide <b>/</b> Management &amp; remote access</span><span><a href="./coverage.html">Coverage and sources</a> · <span data-id="footer-count">…</span> profiles</span></footer>
   <div class="sr-only" data-id="announce" aria-live="polite"></div>
 </div>
 </body>
