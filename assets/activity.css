@@ -78,7 +78,11 @@
 .act-evidence{border-left:3px solid var(--accent-line)}
 .act-caution{background:var(--inset)}
 .act-host{display:flex;align-items:center;gap:.5rem;font-size:.88rem;margin:.9rem 0 .5rem;color:var(--pine)}
-.act-host .device-icon,.act-host .device-icon *{stroke:currentColor}
+.act-signal .device-icon,.act-host .device-icon{fill:none;stroke:currentColor;stroke-width:2.4}
+.act-host .device-icon{color:var(--pine)}
+.act-signal .device-icon{color:#bff5da}
+.act-signal .device-signal,.act-host .device-signal{stroke:currentColor}
+.act-signal .device-dot,.act-host .device-dot{fill:currentColor}
 .act-leaf{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
 .act-leaf small,.act-known{color:var(--muted);font-size:.76rem}
 .act-tree ul ul{margin-left:.55rem;padding-left:.85rem;border-left:1px solid var(--control-line)}
