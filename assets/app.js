@@ -23,11 +23,13 @@
   const groups=[...new Set(data.map(p=>p.section))];
   const canonical={"mmc-exe":"Microsoft Management Console (mmc.exe)","reg-exe":"Registry CLI (reg.exe)"};
   const paired=new Map(ATLAS_SCENARIOS.flatMap(s=>s.profiles.map(name=>[name,s])));
+  const reasons=new Map(ATLAS_REVIEW.map(r=>[r.name,r.reason]));
+  const gpIndex=data.findIndex(p=>p.name==="GlobalProtect · PanGPS and PanGPA");
   const canonicalKeys=new Map(Object.entries(canonical).map(([k,v])=>[v,k]));
   const pairedOnly=by("paired-only");
   const cmpView=createComparisonView({by,el,deviceIcon,treeBranch,inspect,processButton});
   let modeOwner=-1, explicitMode=null;
-  function modeFor(p){return modeOwner===current&&explicitMode?explicitMode:p.mgmt?"local":"remote"}
+  function modeFor(p){return modeOwner===current&&explicitMode?explicitMode:p.mgmt&&paired.get(p.name)?.kind!=="vpn"?"local":"remote"}
   function resetMode(){modeOwner=-1;explicitMode=null}
   const comparisons=[
     ["Microsoft Management Console (mmc.exe)","Services console (services.msc)","Computer Management (compmgmt.msc)","Device Manager (devmgmt.msc)"],
@@ -35,7 +37,11 @@
     ["Services console (services.msc)","Service Control Manager / sc","PsExec / PSEXESVC"],
     ["WinRM command-line client","Windows Remote Shell / WinRS","PowerShell remoting over WinRM","CIM inventory over WS-Man","WMI inventory over DCOM"],
     ["Event Viewer console (eventvwr.msc)","Event Viewer / Windows Event Utility"],
-    ["Remote Desktop Connection / RDP","Remote Desktop via RD Gateway"]
+    ["Remote Desktop Connection / RDP","Remote Desktop via RD Gateway"],
+    ["GlobalProtect · PanGPS and PanGPA","GlobalProtect for macOS","GlobalProtect for Linux"],
+    ["FortiClient SSL VPN","FortiClient IPsec VPN"],
+    ["OpenVPN Community","OpenVPN Connect for Windows"],
+    ["SoftEther VPN Client Manager","SoftEther VPN Client for Linux"]
   ];
   const stat=(k,v)=>{const t=by(k);if(t)t.textContent=v};stat("profile-count",data.length.toLocaleString("en-US"));stat("collection-count",groups.length);stat("footer-count",data.length.toLocaleString("en-US"));
   let view="atlas";
@@ -55,10 +61,17 @@
   function normalize(s){return (s||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"")}
   const index=data.map(p=>normalize([p.name,p.section,p.group,p.platform,p.availability,p.relay,p.note,p.pivot,p.network||"",(p.aliases||[]).join(" "),p.client.join(" "),p.endpoint.join(" "),...p.flows.map(f=>f.proto+" "+f.port+" "+f.detail),...p.trees.flatMap(t=>t.nodes.map(n=>n.exe+" "+n.cmd)),...Object.values(p.clients)].join(" ")));
   let limit=100;
+  for(const [i,p] of data.entries()){
+    const s=paired.get(p.name);if(!s)continue;
+    const terms=[s.title,s.wireLabel,s.kind==="vpn"?"vpn tunnel":""];
+    for(const m of [s.local,s.remote])terms.push(m.command,m.after,m.note,m.pivot,...m.traffic.map(f=>f.label+" "+f.detail),...m.operator.concat(m.endpoint).map(n=>n.exe+" "+(n.service||"")));
+    index[i]+=" "+normalize(terms.join(" "));
+  }
   function filter(speak=true) {
     const terms=normalize(search.value.trim()).split(/\s+/).filter(Boolean);
-    const matches=data.map((p,i)=>i).filter(i=>(!pairedOnly.checked||paired.has(data[i].name))&&(!collection.value||data[i].section===collection.value)&&terms.every(t=>index[i].includes(t)));
-    if(terms.length){const needle=terms.join(" ");const priority=i=>{const p=data[i];if(Object.values(canonical).includes(p.name)&&p.mgmt.exe.toLowerCase()===needle)return 0;if(p.mgmt&&(p.mgmt.exe.toLowerCase()===needle||(p.aliases||[]).some(a=>normalize(a)===needle)))return 1;if(normalize(p.name).includes(needle))return 2;return 3};matches.sort((a,b)=>priority(a)-priority(b));}
+    const vpnFilter=terms.length===1&&terms[0]==="vpn"&&pairedOnly.checked;
+    const matches=data.map((p,i)=>i).filter(i=>(!pairedOnly.checked||paired.has(data[i].name))&&(!vpnFilter||paired.get(data[i].name)?.kind==="vpn")&&(!collection.value||data[i].section===collection.value)&&terms.every(t=>index[i].includes(t)));
+    if(terms.length){const needle=terms.join(" ");const priority=i=>{const p=data[i];if(i===gpIndex&&/^(vpn|global ?protect|pangps(?:\.exe|\/gpa|\/pangpa)?|pangpa(?:\.exe)?)$/.test(needle))return -1;if(Object.values(canonical).includes(p.name)&&p.mgmt.exe.toLowerCase()===needle)return 0;if(p.mgmt&&(p.mgmt.exe.toLowerCase()===needle||(p.aliases||[]).some(a=>normalize(a)===needle)))return 1;if(normalize(p.name).includes(needle))return 2;return 3};matches.sort((a,b)=>priority(a)-priority(b));}
     if(matches.length&&(!matches.includes(current)||speak&&terms.length)){if(current!==matches[0])resetMode();current=matches[0]}
     selector.replaceChildren();
     library.replaceChildren();
@@ -183,6 +196,8 @@
     for(const b of library.querySelectorAll("[data-profile]")){if(b.dataset.profile===slugs[current])b.setAttribute("aria-current","true");else b.removeAttribute("aria-current")}
     by("name").textContent=p.name;by("availability").textContent=p.platform+"  ·  "+p.availability;
     const scenario=paired.get(p.name);
+    by("why-single").hidden=!!scenario||!reasons.has(p.name);by("why-single").open=false;
+    by("single-reason").textContent=reasons.get(p.name)||"";
     by("comparison").hidden=!scenario;
     if(scenario){
       const mode=modeFor(p);cmpView.render(p,scenario,mode);
@@ -223,6 +238,7 @@
   function route(){
     const h=location.hash.slice(1);
     if(h==="practice"||h==="guide"){display(h);return}
+    if(h==="vpn"){resetMode();search.value="vpn";collection.value="";pairedOnly.checked=true;current=gpIndex;display("atlas");filter(false);announce("Showing VPN clients and tunnels.");return}
     if(h==="comparisons"){resetMode();search.value="";collection.value="";pairedOnly.checked=true;current=data.findIndex(p=>p.name===canonical["mmc-exe"]);display("atlas");filter(false);announce("Showing profiles with local and remote examples.");return}
     const params=new URLSearchParams(h),key=params.get("profile");
     if(h.startsWith("profile=")){
@@ -255,7 +271,7 @@
   window.addEventListener("hashchange",route);
   root.addEventListener("click",e=>{
     const link=e.target.closest(".quick-picks a, .related-profiles a, .case-card a, .study-links a");
-    if(link&&link.hash==="#comparisons"&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();if(location.hash!==link.hash)history.pushState(null,"",link.hash);route();pairedOnly.focus({preventScroll:true});pairedOnly.scrollIntoView({block:"nearest"});return}
+    if(link&&["#comparisons","#vpn"].includes(link.hash)&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();if(location.hash!==link.hash)history.pushState(null,"",link.hash);route();pairedOnly.focus({preventScroll:true});pairedOnly.scrollIntoView({block:"nearest"});return}
     if(!link||!link.hash.startsWith("#profile=")||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
     e.preventDefault();if(location.hash!==link.hash)history.pushState(null,"",link.hash);route();
     requestAnimationFrame(()=>{const h=by("name");h.focus({preventScroll:true});h.scrollIntoView({block:"start"})});

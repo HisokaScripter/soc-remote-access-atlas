@@ -145,6 +145,7 @@ for(const s of scenarios){
   fields(s,'id title wireLabel',s.id);check(!scenarioIDs.has(s.id),'Duplicate comparison: '+s.id);scenarioIDs.add(s.id);
   list(s.profiles,s.id+' profiles').forEach(n=>{check(byName.has(n)&&!mapped.has(n),'Unmatched or ambiguous comparison profile '+n);mapped.add(n)});
   fictionalHost(s.client,s.id+' client');fictionalHost(s.target,s.id+' target');
+  if(s.relay)fictionalHost(s.relay,s.id+' relay');
   check(s.client.name!==s.target.name&&s.client.ip!==s.target.ip,s.id+' must have distinct hosts');
   list(s.sources,s.id+' sources').forEach(r=>{fields(r,'url title',s.id+' source');publicLink(r.url,s.id)});
   for(const mode of ['local','remote']){
@@ -155,10 +156,29 @@ for(const s of scenarios){
     }
     check(m.operator.some(n=>n.cmd===m.command),s.id+' command missing from operator process data');
     for(const f of list(m.traffic,s.id+' traffic')){
-      fields(f,'label detail',s.id+' traffic');check(typeof f.tuple==='string'&&(mode==='local'?f.tuple==='':f.tuple.includes(s.client.ip)&&f.tuple.includes(s.target.ip)),s.id+' traffic/host mismatch');
+      fields(f,'label detail',s.id+' traffic');check(typeof f.tuple==='string'&&(mode==='local'?f.tuple==='':s.relay?f.tuple.includes(s.relay.ip)&&(f.tuple.includes(s.client.ip)||f.tuple.includes(s.target.ip)):f.tuple.includes(s.client.ip)&&f.tuple.includes(s.target.ip)),s.id+' traffic/host mismatch');
     }
   }
 }
+const dispositions=loadFile('assets/review.js','ATLAS_REVIEW');
+const accounted=new Set(mapped);
+for(const item of dispositions){fields(item,'name reason','comparison review');check(byName.has(item.name)&&!accounted.has(item.name),'Review coverage mismatch: '+item.name);accounted.add(item.name)}
+check(accounted.size===all.length,'Missing local/remote decisions: '+(all.length-accounted.size));
+const reviewRows=read('evidence/comparison-review.tsv').trimEnd().split(/\r?\n/).slice(1);
+const byProfile=new Map(scenarios.flatMap(s=>s.profiles.map(n=>[n,s])));
+const reasons=new Map(dispositions.map(item=>[item.name,item.reason]));
+check(reviewRows.length===all.length,'Stale comparison review index');
+for(const [i,row] of reviewRows.entries()){
+  const p=all[i],s=byProfile.get(p.name);
+  const expected=[p.name,p.section,s?(s.kind==='vpn'?'VPN state':'Local and remote'):'Single view',s?s.id:reasons.get(p.name)];
+  assert.deepEqual(row.split('\t'),expected,'Review index mismatch for '+p.name);
+}
+for(const s of scenarios.filter(s=>s.kind==='vpn')){
+  check(s.remote.operator.some(n=>n.exe===s.mapProcess),s.id+' missing VPN component');
+  check(!s.local.endpoint.length,s.id+' client-only view unexpectedly shows a gateway');
+}
+const gp=scenarios.find(s=>s.id==='vpn-globalprotect');
+check(gp&&gp.remote.operator.some(n=>n.exe==='PanGPS.exe')&&gp.remote.operator.some(n=>n.exe==='PanGPA.exe')&&gp.remote.traffic.some(t=>t.tuple.endsWith(':4501')),'Missing GlobalProtect client evidence');
 const attrs = (html, key) => Array.from(html.matchAll(new RegExp('\\s' + key + '="([^"]+)"', 'gi')), m => m[1]);
 const allIDs = new Set(ids.concat(Object.keys(aliases))), tabs = attrs(index, 'data-tab'), hooks = attrs(index, 'data-id');
 unique(tabs, 'Navigation tabs'); unique(hooks, 'HTML data-id attributes'); unique(attrs(index, 'id'), 'HTML id attributes');
@@ -167,7 +187,7 @@ for (const [id, name] of Object.entries(aliases)) check(app.includes(JSON.string
 for (const [, key] of (app+view).matchAll(/\bby\("([\w-]+)"\)/g)) check(hooks.includes(key), 'Missing HTML component: ' + key);
 for (const [, key] of app.matchAll(/getElementById\("([\w-]+)"\)/g)) check(attrs(index, 'id').includes(key), 'Missing HTML id: ' + key);
 const scripts = [...index.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m => m[1].replace(/^\.\//, ''));
-const scriptOrder = ['assets/profiles.js', 'assets/management.js','assets/scenarios.js','assets/comparison-view.js','assets/app.js'].map(n => scripts.indexOf(n));
+const scriptOrder = ['assets/profiles.js', 'assets/management.js','assets/scenarios.js','assets/review.js','assets/comparison-view.js','assets/app.js'].map(n => scripts.indexOf(n));
 check(scriptOrder.every((x,i)=>x>=0&&(i===0||x>scriptOrder[i-1])), 'Atlas data and comparison view must load before the app');
 for (const [doc, html] of [['index.html', index], ['coverage.html', coverage]]) {
   const htmlIDs = attrs(html, 'id');
@@ -179,7 +199,7 @@ for (const [doc, html] of [['index.html', index], ['coverage.html', coverage]]) 
       continue;
     }
     if (raw.startsWith('#')) {
-      const h = raw.slice(1),q=new URLSearchParams(h); check(h.startsWith('profile=') ? allIDs.has(q.get('profile'))&&(!q.has('mode')||['local','remote'].includes(q.get('mode'))) : h==='comparisons'||tabs.includes(h) || htmlIDs.includes(h), doc + ': broken fragment ' + raw);
+      const h = raw.slice(1).replaceAll('&amp;','&'),q=new URLSearchParams(h); check(h.startsWith('profile=') ? allIDs.has(q.get('profile'))&&(!q.has('mode')||['local','remote'].includes(q.get('mode'))) : ['vpn','comparisons'].includes(h)||tabs.includes(h) || htmlIDs.includes(h), doc + ': broken fragment ' + raw);
       continue;
     }
     check(!/^[/\\]|^[\w+.-]+:/.test(raw), doc + ': expected a project-relative link: ' + raw);
@@ -214,7 +234,7 @@ for (const [topic, image] of Object.entries({ dir: 'cmd.exe', copy: 'cmd.exe', '
   check(byName.get(topics.get(topic))?.exe === image, 'Wrong host for Windows topic ' + topic + ': expected ' + image);
 }
 const metrics = new Map([...coverage.matchAll(/<strong>([\d,]+)<\/strong>\s*<span>([^<]+)<\/span>/g)].map(m => [m[2], Number(m[1].replaceAll(',', ''))]));
-for (const [label, expected] of [['Remote access and related scenarios', remote.length], ['General management profiles', management.length], ['Distinct reference URLs in profiles', sourceUrls.size]]) {
+for (const [label, expected] of [['Remote access and related scenarios', remote.length], ['Management and VPN client profiles', management.length], ['Distinct reference URLs in profiles', sourceUrls.size]]) {
   check(metrics.get(label) === expected, 'Stale coverage count for ' + label + ': expected ' + expected);
 }
 const decode = value => value.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(?:39|x27);/gi, "'").replace(/&quot;/g, '"');
